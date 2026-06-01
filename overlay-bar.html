@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: transparent;
+  width: 1920px; height: 1080px;
+  overflow: hidden;
+  font-family: 'Kanit', sans-serif;
+}
+
+.bar-widget {
+  position: absolute;
+  bottom: 40px; left: 60px; right: 60px;
+  background: rgba(10,10,15,0.88);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 20px;
+  padding: 18px 28px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.5), 0 0 0 1px rgba(124,92,252,0.2);
+}
+
+.bar-avatar {
+  width: 52px; height: 52px;
+  border-radius: 50%;
+  border: 2px solid var(--accent, #7c5cfc);
+  overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px;
+  flex-shrink: 0;
+  background: #1a1a26;
+}
+.bar-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+.bar-info { flex: 1; min-width: 0; }
+.bar-title { font-size: 13px; color: rgba(255,255,255,0.5); margin-bottom: 4px; font-weight: 400; }
+.bar-label {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin-bottom: 6px;
+}
+.bar-raised { font-size: 20px; font-weight: 700; color: #fff; }
+.bar-goal { font-size: 13px; color: rgba(255,255,255,0.4); }
+.bar-track {
+  height: 12px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 99px;
+  overflow: visible;
+  position: relative;
+}
+.bar-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--accent, #7c5cfc), #10d9a0);
+  transition: width 1.5s cubic-bezier(.4,0,.2,1);
+  position: relative;
+  box-shadow: 0 0 12px rgba(124,92,252,0.6);
+}
+.bar-fill::after {
+  content: '';
+  position: absolute;
+  top: 2px; left: 0; right: 8px; height: 4px;
+  background: rgba(255,255,255,0.3);
+  border-radius: 99px;
+}
+.bar-pct-bubble {
+  position: absolute;
+  right: -1px; top: -28px;
+  background: var(--accent, #7c5cfc);
+  color: #fff;
+  font-size: 11px; font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 8px;
+  white-space: nowrap;
+  transition: right 1.5s cubic-bezier(.4,0,.2,1);
+}
+
+.bar-stats {
+  display: flex; flex-direction: column;
+  align-items: flex-end; gap: 4px;
+  flex-shrink: 0;
+}
+.bar-count { font-size: 22px; font-weight: 700; color: #fff; }
+.bar-count-label { font-size: 11px; color: rgba(255,255,255,0.4); text-align: right; }
+.bar-days { font-size: 18px; font-weight: 600; color: #f59e0b; }
+.bar-days-label { font-size: 11px; color: rgba(255,255,255,0.4); text-align: right; }
+
+.divider { width: 1px; height: 50px; background: rgba(255,255,255,0.1); flex-shrink: 0; }
+
+/* Pulse on new donation */
+@keyframes pulse-glow {
+  0% { box-shadow: 0 8px 40px rgba(0,0,0,0.5), 0 0 0 1px rgba(124,92,252,0.2); }
+  50% { box-shadow: 0 8px 40px rgba(0,0,0,0.5), 0 0 30px rgba(124,92,252,0.8); }
+  100% { box-shadow: 0 8px 40px rgba(0,0,0,0.5), 0 0 0 1px rgba(124,92,252,0.2); }
+}
+.bar-widget.pulse { animation: pulse-glow 0.8s ease; }
+</style>
+</head>
+<body>
+<div class="bar-widget" id="widget">
+  <div class="bar-avatar" id="av">
+    <span id="av-emoji">🎮</span>
+    <img id="av-img" src="" style="display:none">
+  </div>
+
+  <div class="bar-info">
+    <div class="bar-title">โดเนทให้ KimiMc กัน! 🎮</div>
+    <div class="bar-label">
+      <div class="bar-raised">฿<span id="raised">0</span></div>
+      <div class="bar-goal">เป้าหมาย ฿<span id="goal">50,000</span></div>
+    </div>
+    <div class="bar-track">
+      <div class="bar-fill" id="fill" style="width:0%">
+        <div class="bar-pct-bubble" id="bubble">0%</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="bar-stats">
+    <div class="bar-count" id="count">0</div>
+    <div class="bar-count-label">ผู้สนับสนุน</div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="bar-stats">
+    <div class="bar-days" id="days">18</div>
+    <div class="bar-days-label">วันที่เหลือ</div>
+  </div>
+</div>
+
+<script>
+let lastAlert = null;
+
+function update() {
+  const cfg = JSON.parse(localStorage.getItem('kimimc-cfg') || '{}');
+  const donors = JSON.parse(localStorage.getItem('kimimc-donors') || '[]');
+  const avatar = localStorage.getItem('kimimc-avatar');
+
+  const raised = parseInt(cfg.raised || 12450);
+  const goal = parseInt(cfg.goal || 50000);
+  const pct = Math.min(100, Math.round(raised / goal * 100));
+
+  document.getElementById('raised').textContent = raised.toLocaleString();
+  document.getElementById('goal').textContent = goal.toLocaleString();
+  document.getElementById('fill').style.width = pct + '%';
+  document.getElementById('bubble').textContent = pct + '%';
+  document.getElementById('count').textContent = donors.length;
+  document.getElementById('days').textContent = cfg.days || 18;
+
+  if (cfg.accent) {
+    document.documentElement.style.setProperty('--accent', cfg.accent);
+  }
+
+  if (avatar) {
+    document.getElementById('av-emoji').style.display = 'none';
+    const img = document.getElementById('av-img');
+    img.src = avatar; img.style.display = 'block';
+  }
+
+  // Check for new alert
+  const alertData = localStorage.getItem('kimimc-alert');
+  if (alertData) {
+    const a = JSON.parse(alertData);
+    if (a.id !== lastAlert) {
+      lastAlert = a.id;
+      const w = document.getElementById('widget');
+      w.classList.remove('pulse');
+      void w.offsetWidth;
+      w.classList.add('pulse');
+    }
+  }
+}
+
+update();
+setInterval(update, 2000);
+</script>
+</body>
+</html>

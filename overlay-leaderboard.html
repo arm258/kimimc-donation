@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: transparent;
+  width: 1920px; height: 1080px;
+  overflow: hidden;
+  font-family: 'Kanit', sans-serif;
+  pointer-events: none;
+}
+
+.lb-widget {
+  position: absolute;
+  top: 40px; right: 40px;
+  width: 380px;
+  background: rgba(10,10,15,0.90);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 16px 50px rgba(0,0,0,0.5);
+}
+
+.lb-header {
+  padding: 16px 20px 12px;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  position: relative;
+}
+
+.lb-header::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, var(--accent, #7c5cfc), #f59e0b);
+}
+
+.lb-heading {
+  font-size: 13px; font-weight: 600;
+  color: rgba(255,255,255,0.5);
+  text-transform: uppercase; letter-spacing: 0.1em;
+  margin-bottom: 2px;
+}
+.lb-month { font-size: 18px; font-weight: 700; color: #fff; }
+
+.lb-list { padding: 10px 12px 14px; }
+
+.lb-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px;
+  border-radius: 12px;
+  margin-bottom: 6px;
+  transition: all 0.3s;
+}
+
+.lb-item.rank-1 { background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.25); }
+.lb-item.rank-2 { background: rgba(148,163,184,0.07); border: 1px solid rgba(148,163,184,0.15); }
+.lb-item.rank-3 { background: rgba(205,124,58,0.07); border: 1px solid rgba(205,124,58,0.15); }
+.lb-item.rank-other { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); }
+
+.lb-rank { font-size: 20px; min-width: 28px; text-align: center; }
+.lb-av { width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,0.05); display: flex; align-items: center; justify-content: center; font-size: 20px; border: 1px solid rgba(255,255,255,0.1); flex-shrink: 0; }
+.lb-info { flex: 1; min-width: 0; }
+.lb-name { font-size: 14px; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lb-count { font-size: 11px; color: rgba(255,255,255,0.35); font-weight: 400; }
+.lb-amount { font-size: 16px; font-weight: 800; white-space: nowrap; }
+.rank-1 .lb-amount { color: #f59e0b; }
+.rank-2 .lb-amount { color: #94a3b8; }
+.rank-3 .lb-amount { color: #cd7c3a; }
+.rank-other .lb-amount { color: var(--accent, #7c5cfc); }
+
+.lb-empty { text-align: center; color: rgba(255,255,255,0.2); font-size: 13px; padding: 2rem; }
+
+.lb-footer {
+  padding: 8px 16px;
+  border-top: 1px solid rgba(255,255,255,0.06);
+  font-size: 11px; color: rgba(255,255,255,0.25);
+  display: flex; align-items: center; justify-content: space-between;
+}
+</style>
+</head>
+<body>
+<div class="lb-widget" id="widget">
+  <div class="lb-header">
+    <div class="lb-heading">🏆 อันดับประจำเดือน</div>
+    <div class="lb-month" id="month-label">มิถุนายน 2569</div>
+  </div>
+  <div class="lb-list" id="lb-list">
+    <div class="lb-empty">ยังไม่มีข้อมูล</div>
+  </div>
+  <div class="lb-footer">
+    <span>อัปเดตทุก 5 วินาที</span>
+    <span id="total-donors">0 คน</span>
+  </div>
+</div>
+
+<script>
+const rankEmojis = ['🥇','🥈','🥉'];
+const rankClasses = ['rank-1','rank-2','rank-3'];
+const months = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+
+function update() {
+  const cfg = JSON.parse(localStorage.getItem('kimimc-cfg') || '{}');
+  const donors = JSON.parse(localStorage.getItem('kimimc-donors') || '[]');
+  const accent = cfg.accent || '#7c5cfc';
+  document.documentElement.style.setProperty('--accent', accent);
+
+  const now = new Date();
+  const buddhistYear = now.getFullYear() + 543;
+  document.getElementById('month-label').textContent = `${months[now.getMonth()]} ${buddhistYear}`;
+
+  const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+  const monthDonors = donors.filter(d => d.time >= startOfMonth);
+  const map = {};
+  monthDonors.forEach(d => {
+    if (!map[d.name]) map[d.name] = {name:d.name, total:0, count:0, emoji:d.emoji||'🎮'};
+    map[d.name].total += d.amt;
+    map[d.name].count++;
+  });
+  const list = Object.values(map).sort((a,b) => b.total-a.total).slice(0,5);
+
+  document.getElementById('total-donors').textContent = `${monthDonors.length} ครั้ง`;
+
+  if (!list.length) {
+    document.getElementById('lb-list').innerHTML = '<div class="lb-empty">ยังไม่มีข้อมูลเดือนนี้</div>';
+    return;
+  }
+
+  document.getElementById('lb-list').innerHTML = list.map((p,i) => `
+    <div class="lb-item ${rankClasses[i]||'rank-other'}">
+      <div class="lb-rank">${rankEmojis[i]||`${i+1}`}</div>
+      <div class="lb-av">${p.emoji}</div>
+      <div class="lb-info">
+        <div class="lb-name">${p.name}</div>
+        <div class="lb-count">โดเนท ${p.count} ครั้ง</div>
+      </div>
+      <div class="lb-amount">฿${p.total.toLocaleString()}</div>
+    </div>
+  `).join('');
+}
+
+update();
+setInterval(update, 5000);
+</script>
+</body>
+</html>
