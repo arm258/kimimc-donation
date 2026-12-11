@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ลิงก์</title>
+<link rel="icon" href="assets/kimi-180.png">
+<link id="fontLink" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600;700&display=swap">
+<style>
+  :root { --text:#4a0d1a; --btn:#fff; --btnText:#4a0d1a; --radius:18px; --shadow:#e21c3b; --ring:#e21c3b; --font:'Mitr'; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; min-height:100%; }
+  body { font-family:var(--font),'Mitr','Prompt','Noto Sans Thai',sans-serif; color:var(--text); min-height:100vh; background:#ffe3e8; background-attachment:fixed; overflow-x:hidden; }
+  body.anim { background-size:200% 200% !important; animation:bgmove 14s ease-in-out infinite; }
+  @keyframes bgmove { 50% { background-position:100% 100%; } }
+  .wrap { position:relative; max-width:480px; margin:0 auto; padding:56px 18px 40px; min-height:100vh; }
+  .share { position:absolute; right:16px; top:14px; width:40px; height:40px; border-radius:50%; border:0; background:rgba(255,255,255,.75); cursor:pointer; display:grid; place-items:center; color:#333; z-index:6; box-shadow:0 2px 8px rgba(0,0,0,.1); }
+  .head { text-align:center; position:relative; z-index:4; }
+  .av { width:104px; height:104px; margin:0 auto 12px; background:#fff center/cover; border:4px solid var(--ring); box-shadow:0 8px 24px rgba(0,0,0,.15); }
+  .av.circle { border-radius:50%; } .av.rounded { border-radius:28px; } .av.square { border-radius:8px; }
+  h1 { margin:0; font-size:26px; font-weight:700; }
+  .bio { margin:6px 0 0; font-size:15px; opacity:.9; white-space:pre-wrap; }
+  .soc { display:flex; gap:14px; justify-content:center; margin:14px 0 6px; }
+  .soc a { color:var(--text); display:grid; place-items:center; transition:transform .2s; } .soc a:hover { transform:translateY(-3px) scale(1.1); }
+  .soc svg { width:30px; height:30px; }
+  .fol { display:inline-block; margin-top:6px; font-size:13px; padding:3px 12px; border-radius:99px; background:rgba(255,255,255,.55); }
+  .links { position:relative; z-index:4; margin-top:22px; display:flex; flex-direction:column; gap:14px; }
+  .lk { position:relative; display:flex; align-items:center; min-height:62px; padding:8px 52px; text-decoration:none; color:var(--btnText); border-radius:var(--radius); font-weight:500; font-size:16px; text-align:center; justify-content:center; transition:transform .18s, box-shadow .18s; animation:in .5s ease both; }
+  .lk:hover { transform:translateY(-3px) scale(1.015); }
+  .lk .th { position:absolute; left:8px; top:50%; transform:translateY(-50%); width:46px; height:46px; border-radius:calc(var(--radius) * .6); background:#fff center/cover; }
+  .lk .dots { position:absolute; right:16px; opacity:.5; font-size:20px; }
+  .s-fill { background:var(--btn); }
+  .s-soft { background:var(--btn); box-shadow:0 4px 16px rgba(0,0,0,.08); }
+  .s-outline { background:transparent; border:2.5px solid var(--btnText); }
+  .s-hard { background:var(--btn); border:2.5px solid var(--btnText); box-shadow:5px 5px 0 var(--shadow); }
+  .s-hard:hover { box-shadow:7px 7px 0 var(--shadow); }
+  .s-glass { background:color-mix(in srgb,var(--btn) 35%,transparent); backdrop-filter:blur(10px); border:1px solid rgba(255,255,255,.5); }
+  .s-pill { background:var(--btn); border-radius:99px !important; box-shadow:0 4px 16px rgba(0,0,0,.08); }
+  .donate { background:linear-gradient(90deg,var(--shadow),color-mix(in srgb,var(--shadow) 60%,#ff9a5a)); color:#fff !important; font-weight:700; font-size:17px; box-shadow:0 8px 24px color-mix(in srgb,var(--shadow) 45%,transparent); border:0 !important; overflow:hidden; }
+  .donate.off { filter:grayscale(.85); opacity:.8; }
+  .donate::after { content:''; position:absolute; inset:0; background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.45) 50%,transparent 60%); background-size:250% 100%; animation:shine 2.6s ease-in-out infinite; border-radius:inherit; }
+  @keyframes shine { from { background-position:150% 0; } to { background-position:-60% 0; } }
+  @keyframes in { from { opacity:0; transform:translateY(14px); } }
+  .foot { text-align:center; margin-top:34px; font-size:12px; opacity:.6; position:relative; z-index:4; }
+  .foot img { width:18px; height:18px; border-radius:5px; vertical-align:-4px; margin-right:4px; }
+  #stk { position:absolute; inset:0; pointer-events:none; }
+  .stk { position:absolute; transform-origin:center; user-select:none; }
+  .stk img { width:100%; display:block; pointer-events:none; -webkit-user-drag:none; }
+  .stk.back { z-index:2; } .stk.front { z-index:8; }
+  .stk.anim-float img { animation:float 3s ease-in-out infinite; } @keyframes float { 50% { transform:translateY(-8px); } }
+  .stk.anim-wiggle img { animation:wig .9s ease-in-out infinite alternate; } @keyframes wig { from { transform:rotate(-6deg); } to { transform:rotate(6deg); } }
+  .stk.anim-pulse img { animation:pul 1.4s ease-in-out infinite; } @keyframes pul { 50% { transform:scale(1.08); } }
+  body.edit .stk { pointer-events:auto; cursor:move; outline:1px dashed rgba(0,0,0,.25); }
+  body.edit .stk.sel { outline:2px solid #4fd1ff; }
+  .hdl { display:none; position:absolute; width:16px; height:16px; background:#4fd1ff; border:2px solid #fff; border-radius:50%; }
+  body.edit .stk.sel .hdl { display:block; }
+  .hdl.rs { right:-9px; bottom:-9px; cursor:nwse-resize; } .hdl.rt { left:50%; top:-28px; margin-left:-8px; cursor:grab; }
+  body.edit .lk { pointer-events:none; }
+  .toast { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:#222; color:#fff; padding:10px 18px; border-radius:99px; font-size:14px; opacity:0; transition:.25s; z-index:20; }
+  .toast.show { opacity:1; }
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap">
+  <button class="share" id="share" title="แชร์"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></button>
+  <div id="stk"></div>
+  <div class="head">
+    <div class="av circle" id="av"></div>
+    <h1 id="nm"></h1>
+    <div class="bio" id="bio"></div>
+    <div class="soc" id="soc"></div>
+    <div id="fol"></div>
+  </div>
+  <div class="links" id="links"></div>
+  <div class="foot"><img src="assets/kimi-180.png" alt="">KDonate</div>
+</div>
+<div class="toast" id="toast">คัดลอกลิงก์แล้ว</div>
+<script>window.KD_STATIC = {"linkpage":{"bio":"ติดต่องานสปอนเซอร์ | โดเนท :3 👇","bgType":"gradient","bg1":"#ffe3e8","bg2":"#ffb3c1","bgImage":"","bgAnim":true,"textColor":"#4a0d1a","font":"Mitr","btnStyle":"soft","btnColor":"#ffffff","btnText":"#4a0d1a","btnRadius":18,"btnShadow":"#e21c3b","showDonate":true,"donateText":"💖 โดเนทให้ {name}","showFollowers":"","avatarShape":"circle","avatarRing":"#e21c3b","links":[{"id":"l1","title":"YouTube ช่องหลัก","url":"https://www.youtube.com/@KimiMc1","thumb":"","on":true}],"stickers":[]},"profile":{"name":"kimiMC","avatar":"assets/mxj3avxz52f62b.jpg","links":[{"type":"YouTube","url":"https://www.youtube.com/@KimiMc1"}]},"clicks":{},"statusApi":"https://api.github.com/repos/arm258/kimimc-donation/contents/links/status.json"};</script>
+<script>
+const $ = id => document.getElementById(id);
+const EDIT = new URLSearchParams(location.search).has('edit');
+const STATIC = window.KD_STATIC || null;
+let liveUrl = '';
+const BASE = 480;
+let lp = null, prof = null, stickers = [], sel = null;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ICONS = {
+  YouTube:'<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4" fill="currentColor"/><path d="M10 9v6l5-3z" fill="#fff"/></svg>',
+  TikTok:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 3h3a4 4 0 0 0 4 4v3a7 7 0 0 1-4-1.3V15a6 6 0 1 1-6-6v3a3 3 0 1 0 3 3z"/></svg>',
+  Facebook:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M13 21v-7h2.5l.5-3H13V9.5c0-.9.3-1.5 1.6-1.5H16V5.3A20 20 0 0 0 13.8 5C11.6 5 10 6.4 10 8.9V11H7.5v3H10v7z" fill="#fff"/></svg>',
+  Instagram:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>',
+  X:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 3h4.5l4.2 5.8L17.8 3H20l-6.3 7.3L21 21h-4.5l-4.6-6.3L6.3 21H4l6.9-8z"/></svg>',
+  Twitch:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 2 3 6v14h5v3h3l3-3h4l4-4V2zm16 13-3 3h-4l-3 3v-3H6V4h14z"/><path d="M15 7h2v5h-2zM10 7h2v5h-2z"/></svg>',
+  Discord:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 5.5A16 16 0 0 0 15 4l-.5 1a15 15 0 0 0-5 0L9 4a16 16 0 0 0-4 1.5C2.5 9.5 2 13.4 2.2 17.2A16 16 0 0 0 7 19.6l1-1.6a10 10 0 0 1-1.6-.8l.4-.3a11.5 11.5 0 0 0 10.4 0l.4.3-1.6.8 1 1.6a16 16 0 0 0 4.8-2.4c.3-4.4-.6-8.3-1.8-11.7zM9 15a2 2 0 1 1 0-4 2 2 0 0 1 0 4zm6 0a2 2 0 1 1 0-4 2 2 0 0 1 0 4z"/></svg>',
+  'เว็บไซต์':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>',
+};
+function apply() {
+  const r = document.documentElement.style;
+  r.setProperty('--text', lp.textColor); r.setProperty('--btn', lp.btnColor); r.setProperty('--btnText', lp.btnText);
+  r.setProperty('--radius', lp.btnRadius + 'px'); r.setProperty('--shadow', lp.btnShadow); r.setProperty('--ring', lp.avatarRing); r.setProperty('--font', `'${lp.font}'`);
+  $('fontLink').href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(lp.font || 'Mitr')}:wght@400;500;600;700&display=swap`;
+  const b = document.body.style;
+  if (lp.bgType === 'image' && lp.bgImage) b.background = `url("${lp.bgImage}") center/cover fixed`;
+  else if (lp.bgType === 'solid') b.background = lp.bg1;
+  else b.background = `linear-gradient(135deg,${lp.bg1},${lp.bg2},${lp.bg1})`;
+  document.body.classList.toggle('anim', lp.bgType === 'gradient' && !!lp.bgAnim);
+  $('av').className = 'av ' + (lp.avatarShape || 'circle');
+  $('av').style.backgroundImage = `url("${prof.avatar || 'assets/kimi-180.png'}")`;
+  $('nm').textContent = prof.name; document.title = prof.name + ' | ลิงก์';
+  $('bio').textContent = lp.bio || '';
+  $('soc').innerHTML = (prof.links || []).filter(l => l.url).map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener" title="${esc(l.type)}">${ICONS[l.type] || ICONS['เว็บไซต์']}</a>`).join('');
+  $('fol').innerHTML = lp.showFollowers ? `<span class="fol">👥 ${esc(lp.showFollowers)}</span>` : '';
+  const st = 's-' + (lp.btnStyle || 'soft');
+  let h = '';
+  if (lp.showDonate) h += `<a class="lk ${st} donate ${STATIC && !liveUrl ? 'off' : ''}" href="${STATIC ? 'donate/' : '/'}" data-id="donate">${STATIC && !liveUrl ? '😴 ตอนนี้ปิดรับโดเนท' : esc((lp.donateText || '💖 โดเนท').replace('{name}', prof.name))}</a>`;
+  h += lp.links.filter(l => l.on !== false && (l.title || l.url)).map((l, i) => `<a class="lk ${st}" href="${esc(l.url || '#')}" target="_blank" rel="noopener" data-id="${esc(l.id)}" style="animation-delay:${(i + 1) * 60}ms">${l.thumb ? `<span class="th" style="background-image:url('${esc(l.thumb)}')"></span>` : ''}${esc(l.title || l.url)}<span class="dots">⋮</span></a>`).join('');
+  $('links').innerHTML = h;
+  renderStk();
+}
+function renderStk() {
+  const host = $('stk'), sc = $('wrap').clientWidth / BASE;
+  host.innerHTML = stickers.map(s => `<div class="stk ${s.layer === 'back' ? 'back' : 'front'} ${s.anim ? 'anim-' + s.anim : ''} ${sel === s.id ? 'sel' : ''}" data-id="${s.id}" style="left:${s.x * sc}px;top:${s.y * sc}px;width:${s.w * sc}px;transform:rotate(${s.rot || 0}deg) scaleX(${s.flip ? -1 : 1});opacity:${s.opacity ?? 1}"><img src="${esc(s.src)}" alt=""><i class="hdl rs"></i><i class="hdl rt"></i></div>`).join('');
+}
+addEventListener('resize', renderStk);
+$('share').onclick = () => { navigator.clipboard?.writeText(location.href.split('?')[0]); const t = $('toast'); t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 1600); };
+$('links').addEventListener('click', e => { const a = e.target.closest('.lk'); if (!a || EDIT) return; const id = a.dataset.id; if (!id || id === 'donate') return;
+  const base = STATIC ? liveUrl : ''; if (STATIC && !base) return;
+  navigator.sendBeacon?.(base + '/api/links/click', new Blob([JSON.stringify({ id })], { type:'text/plain' })); });
+
+function post(type, data) { if (parent !== window) parent.postMessage({ kd:true, type, data }, '*'); }
+if (EDIT) {
+  document.body.classList.add('edit');
+  let drag = null;
+  addEventListener('pointerdown', e => {
+    const el = e.target.closest('.stk');
+    if (!el) { if (sel) { sel = null; renderStk(); post('links-select', null); } return; }
+    e.preventDefault();
+    const s = stickers.find(x => x.id === el.dataset.id);
+    if (sel !== s.id) { sel = s.id; renderStk(); post('links-select', s.id); }
+    const r = document.querySelector(`.stk[data-id="${s.id}"]`).getBoundingClientRect();
+    drag = { s, mode: e.target.classList.contains('rs') ? 'rs' : e.target.classList.contains('rt') ? 'rt' : 'mv', sx:e.clientX, sy:e.clientY, ox:s.x, oy:s.y, ow:s.w, sc: $('wrap').clientWidth / BASE, cx:r.left + r.width / 2, cy:r.top + r.height / 2 };
+  });
+  addEventListener('pointermove', e => {
+    if (!drag) return; const { s, sc } = drag;
+    if (drag.mode === 'mv') { s.x = Math.round(drag.ox + (e.clientX - drag.sx) / sc); s.y = Math.round(drag.oy + (e.clientY - drag.sy) / sc); }
+    if (drag.mode === 'rs') s.w = Math.max(16, Math.round(drag.ow + (e.clientX - drag.sx) / sc));
+    if (drag.mode === 'rt') s.rot = Math.round(Math.atan2(e.clientY - drag.cy, e.clientX - drag.cx) * 180 / Math.PI + 90);
+    renderStk();
+  });
+  addEventListener('pointerup', () => { if (drag) { drag = null; post('links-stickers', stickers); } });
+  addEventListener('message', e => { const m = e.data; if (!m || !m.kd || m.type !== 'links-preview') return; lp = m.data.linkpage; prof = m.data.profile; stickers = lp.stickers || []; sel = m.data.sel ?? sel; apply(); });
+}
+if (STATIC) {
+  lp = STATIC.linkpage; prof = STATIC.profile; stickers = lp.stickers || []; apply();
+  (async () => { try {
+    const j = await (await fetch(STATIC.statusApi, { cache:'no-store' })).json();
+    const st = JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g, '')))));
+    if (st.online && st.donateUrl) { await fetch(st.donateUrl + '/api/page', { cache:'no-store' }); liveUrl = st.donateUrl; apply(); }
+  } catch {} })();
+} else fetch('/api/links').then(r => r.json()).then(j => { lp = j.linkpage; prof = j.profile; stickers = lp.stickers || []; apply(); if (EDIT) post('links-ready', {}); });
+</script>
+</body>
+</html>
