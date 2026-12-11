@@ -251,6 +251,8 @@ $('form').addEventListener('submit', async e => {
   $('err').textContent = '';
   const amount = Number($('amount').value);
   if (!amount) { $('err').textContent = 'กรุณาใส่จำนวนเงิน'; return; }
+  const mn = page?.donate?.min || 1, mx = page?.donate?.max || 50000;
+  if (amount < mn || amount > mx) { $('err').textContent = `ยอดโดเนทต้องอยู่ระหว่าง ${mn} - ${mx.toLocaleString('th-TH')} บาท`; return; }
   try { $('remember').checked ? localStorage.setItem('kd_name', $('dname').value) : localStorage.removeItem('kd_name'); } catch {}
   $('payBtn').disabled = true;
   if (STATIC && !API) {
@@ -263,7 +265,11 @@ $('form').addEventListener('submit', async e => {
     const j = await r.json();
     if (!r.ok) throw new Error(j.error || 'เกิดข้อผิดพลาด');
     current = j; showQr();
-  } catch (err) { $('err').textContent = err.message; }
+  } catch (err) {
+    // ต่อระบบไม่ได้ (คอมปิด/เน็ตหลุด) บนหน้า GitHub → ยังโดเนทได้แบบไม่ขึ้นจอ
+    if (STATIC && err instanceof TypeError) { API = ''; current = { offline:true, amount: amount.toFixed(2), payload: ppPayload(STATIC.ppId, amount), accountName: STATIC.page.accountName }; showQr(); }
+    else $('err').textContent = /fetch/i.test(err.message) ? 'เชื่อมต่อระบบไม่ได้ ลองใหม่อีกครั้ง' : err.message;
+  }
   $('payBtn').disabled = false;
 });
 
@@ -277,7 +283,7 @@ function showQr() {
   if (c.offline) {
     $('box').innerHTML = `<h2>สแกนเพื่อโดเนท</h2><div class="small">${esc(c.accountName ? 'ชื่อบัญชี: ' + c.accountName : '')}</div>
       <div class="qr"><div class="pp">PromptPay</div>${qrSvg(c.payload)}</div><div class="big">฿${money(c.amount)}</div>
-      <div class="warn">ตอนนี้สตรีมเมอร์ไม่ได้ออนไลน์ โดเนทได้ตามปกติ เงินถึงแน่นอน 💖<br>แต่ชื่อและข้อความจะยังไม่ขึ้นจอ</div>
+      <div class="warn">ขอบคุณที่โดเนทนะ 💖<br>ตอนนี้ไม่ได้ไลฟ์ ชื่อและข้อความจะยังไม่ขึ้นจอ</div>
       <div class="row"><button class="ghost" id="closeBtn">ปิด</button></div>`;
     $('modal').classList.add('show'); $('closeBtn').onclick = closeModal; return;
   }
@@ -337,7 +343,7 @@ async function load() {
     $('dot').classList.toggle('on', page.widgetOnline);
     $('statusText').textContent = page.widgetOnline ? 'กำลังไลฟ์ · ข้อความขึ้นจอทันที' : 'ตอนนี้ไม่ได้ไลฟ์';
     const n = $('notice');
-    if (STATIC && !API) { n.style.display = ''; n.textContent = '😴 ตอนนี้สตรีมเมอร์ไม่ได้ออนไลน์ · โดเนทได้ปกติ เงินถึงแน่นอน แต่ข้อความจะยังไม่ขึ้นจอ'; $('statusText').textContent = 'ออฟไลน์'; }
+    if (STATIC && !API) { n.style.display = ''; n.textContent = '💖 เปิดรับโดเนทตลอด 24 ชม. · ตอนนี้ไม่ได้ไลฟ์ ข้อความจะขึ้นจอเฉพาะตอนไลฟ์'; $('statusText').textContent = 'เปิดรับโดเนท · ไม่ได้ไลฟ์'; }
     else if (!page.ready) { n.style.display = ''; n.textContent = 'สตรีมเมอร์ยังไม่ได้ตั้งค่าบัญชีรับเงิน'; }
     else if (!page.widgetOnline) { n.style.display = ''; n.textContent = 'หมายเหตุ: ตอนนี้วิดเจ็ตแจ้งเตือนปิดอยู่ โดเนทได้ตามปกติ แต่ข้อความจะยังไม่ขึ้นจอ'; }
     else n.style.display = 'none';
