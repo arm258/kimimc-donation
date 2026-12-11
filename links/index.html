@@ -112,7 +112,7 @@ function apply() {
   $('fol').innerHTML = lp.showFollowers ? `<span class="fol">👥 ${esc(lp.showFollowers)}</span>` : '';
   const st = 's-' + (lp.btnStyle || 'soft');
   let h = '';
-  if (lp.showDonate) h += `<a class="lk ${st} donate ${STATIC && !liveUrl ? 'off' : ''}" href="${STATIC ? 'donate/' : '/'}" data-id="donate">${STATIC && !liveUrl ? '😴 ตอนนี้ปิดรับโดเนท' : esc((lp.donateText || '💖 โดเนท').replace('{name}', prof.name))}</a>`;
+  if (lp.showDonate) h += `<a class="lk ${st} donate" href="${STATIC ? 'donate/' : '/'}" data-id="donate">${esc((lp.donateText || '💖 โดเนท').replace('{name}', prof.name))}</a>`;
   h += lp.links.filter(l => l.on !== false && (l.title || l.url)).map((l, i) => `<a class="lk ${st}" href="${esc(l.url || '#')}" target="_blank" rel="noopener" data-id="${esc(l.id)}" style="animation-delay:${(i + 1) * 60}ms">${l.thumb ? `<span class="th" style="background-image:url('${esc(l.thumb)}')"></span>` : ''}${esc(l.title || l.url)}<span class="dots">⋮</span></a>`).join('');
   $('links').innerHTML = h;
   renderStk();
