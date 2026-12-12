@@ -243,7 +243,8 @@ function renderDisc() {
   $('discT').textContent = m.title ? '♪ ' + m.title : '';
   $('discT').hidden = !m.title;
   aud.volume = Math.max(0, Math.min(1, m.volume ?? .35));
-  if (curSrc !== m.src) { curSrc = m.src; aud.src = m.src; if (!EDIT) tryPlay(); }
+  if (curSrc !== m.src) { curSrc = m.src; aud.src = m.src; if (!EDIT && m.autoplay !== false) tryPlay(); }
+  if (m.autoplay === false && kdAm) kdAm.stop();
 }
 
 // ---------- เล่นเพลงเอง: เบราว์เซอร์ห้ามเปิดเสียงก่อนคนดูแตะจอ → เล่นแบบปิดเสียงไปก่อน แล้วเปิดเสียงทันทีที่แตะ/กด/พิมพ์ครั้งแรก ----------
