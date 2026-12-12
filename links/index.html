@@ -29,7 +29,7 @@
   .links { position:relative; z-index:4; margin-top:22px; display:flex; flex-direction:column; gap:14px; }
   .lk { position:relative; display:flex; align-items:center; min-height:62px; padding:8px 52px; text-decoration:none; color:var(--btnText); border-radius:var(--radius); font-weight:500; font-size:16px; text-align:center; justify-content:center; transition:transform .18s, box-shadow .18s; animation:in .5s ease both; }
   .lk:hover { transform:translateY(-3px) scale(1.015); }
-  .lk .th { position:absolute; left:8px; top:50%; transform:translateY(-50%); width:46px; height:46px; border-radius:calc(var(--radius) * .6); background:transparent center/cover no-repeat; }
+  .lk .th { position:absolute; z-index:2; left:8px; top:50%; transform:translateY(-50%); width:46px; height:46px; border-radius:calc(var(--radius) * .6); background:transparent center/cover no-repeat; }
   .lk .dots { position:absolute; right:16px; opacity:.5; font-size:20px; }
   .s-fill { background:var(--btn); }
   .s-soft { background:var(--btn); box-shadow:0 4px 16px rgba(0,0,0,.08); }
@@ -38,7 +38,7 @@
   .s-hard:hover { box-shadow:7px 7px 0 var(--shadow); }
   .s-glass { background:color-mix(in srgb,var(--btn) 35%,transparent); backdrop-filter:blur(10px); border:1px solid rgba(255,255,255,.5); }
   .s-pill { background:var(--btn); border-radius:99px !important; box-shadow:0 4px 16px rgba(0,0,0,.08); }
-  .donate { background:linear-gradient(90deg,var(--shadow),color-mix(in srgb,var(--shadow) 60%,#ff9a5a)); color:#fff !important; font-weight:700; font-size:17px; box-shadow:0 8px 24px color-mix(in srgb,var(--shadow) 45%,transparent); border:0 !important; overflow:hidden; }
+  .donate { background:linear-gradient(90deg,var(--shadow),color-mix(in srgb,var(--shadow) 60%,#ff9a5a)); color:#fff !important; font-weight:700; font-size:17px; box-shadow:0 8px 24px color-mix(in srgb,var(--shadow) 45%,transparent); border:0 !important; }
   .donate.off { filter:grayscale(.85); opacity:.8; }
 
   @keyframes shine { from { background-position:150% 0; } to { background-position:-60% 0; } }
