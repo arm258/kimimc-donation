@@ -57,7 +57,6 @@
   .hdl { display:none; position:absolute; width:16px; height:16px; background:#4fd1ff; border:2px solid #fff; border-radius:50%; }
   body.edit .stk.sel .hdl { display:block; }
   .hdl.rs { right:-9px; bottom:-9px; cursor:nwse-resize; } .hdl.rt { left:50%; top:-28px; margin-left:-8px; cursor:grab; }
-  body.edit .lk { pointer-events:none; }
   /* แผ่นเสียง */
   .disc { position:absolute; z-index:9; width:var(--ds,78px); height:var(--ds,78px); cursor:pointer; user-select:none; -webkit-tap-highlight-color:transparent; }
   .disc .vin { position:absolute; inset:0; border-radius:50%; background:
@@ -340,7 +339,7 @@ if (STATIC) {
 // ---------- เด้งเวลาเอาเมาส์ไปชี้ + เอียงตามเมาส์ + วาร์ปตอนคลิก ----------
 (() => {
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const jelly = el => { if (RM || EDIT || el._j) return; el._j = 1;
+  const jelly = el => { if (RM || el._j) return; el._j = 1;
     const a = el.animate([{ scale: '1' }, { scale: '1.07 .95' }, { scale: '.97 1.04' }, { scale: '1.02 .99' }, { scale: '1' }], { duration: 520, easing: 'ease-out' });
     a.onfinish = a.oncancel = () => { el._j = 0; }; };
   document.addEventListener('pointerover', e => { if (e.pointerType === 'touch') return; const el = e.target.closest('.lk, .soc a, #av, #disc'); if (el && !el.contains(e.relatedTarget)) jelly(el); });
@@ -351,8 +350,8 @@ if (STATIC) {
   // วาร์ป
   let going = false;
   document.addEventListener('click', e => {
-    const a = e.target.closest('.lk, .soc a'); if (!a || EDIT || RM || going) return;
-    if (e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.target.closest('.dots')) return;
+    const a = e.target.closest('.lk, .soc a'); if (!a) return; if (EDIT) e.preventDefault(); if (RM || going) return;
+    if ((!EDIT && e.defaultPrevented) || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.target.closest('.dots')) return;
     const href = a.getAttribute('href'); if (!href || href === '#' || href.startsWith('javascript:')) return;
     e.preventDefault(); going = true;
     const w = $('warp'), root = document.documentElement;
@@ -361,7 +360,9 @@ if (STATIC) {
     a.animate([{ scale: '1' }, { scale: '1.12' }], { duration: 300, easing: 'ease-out', fill: 'forwards' });
     w.classList.remove('on'); void w.offsetWidth; w.classList.add('on'); document.body.classList.add('warping');
     try { if (navigator.vibrate) navigator.vibrate(18); } catch {}
-    const url = a.href; setTimeout(() => { location.href = url; }, 820);
+    const url = a.href;
+    if (EDIT) { setTimeout(() => { w.classList.remove('on'); document.body.classList.remove('warping'); a.getAnimations().forEach(x => x.cancel()); going = false; }, 1100); return; } // ตัวอย่างในหลังบ้าน: โชว์วาร์ปแต่ไม่ไปเว็บจริง
+    setTimeout(() => { location.href = url; }, 820);
     setTimeout(() => { going = false; }, 3000);
   });
   // กดย้อนกลับมาแล้วหน้าเว็บต้องกลับเป็นปกติ
