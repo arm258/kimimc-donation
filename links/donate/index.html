@@ -17,6 +17,8 @@
   .wrap { position:relative; max-width:1100px; margin:0 auto; padding-bottom:60px; }
   .cover { position:relative; height:300px; background:linear-gradient(120deg,var(--theme),#9b5cff 60%,#ff7ac6); background-size:cover; background-position:center; border-radius:0 0 28px 28px; overflow:hidden; }
   .cover::after { content:''; position:absolute; inset:0; background:linear-gradient(180deg,transparent 45%,var(--page) 100%); }
+  body.nocover .cover { background:none !important; height:150px; } body.nocover .cover::after { display:none; }
+  @media (max-width:640px) { body.nocover .cover { height:110px; } }
   .cols { position:relative; display:grid; grid-template-columns:340px 1fr; gap:36px; padding:0 28px; margin-top:-80px; z-index:2; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:18px; }
   .avatar { width:120px; height:120px; border-radius:50%; border:4px solid var(--page); background:var(--theme) center/cover; display:block; }
@@ -180,6 +182,7 @@ function applyProfile(p) {
   document.body.classList.toggle('has-bg', !!p.pageBg);
   document.body.style.backgroundImage = p.pageBg ? `url("${p.pageBg}")` : '';
   $('cover').style.backgroundImage = p.cover ? `url("${p.cover}")` : '';
+  document.body.classList.toggle('nocover', !!p.coverOff);
   $('avatar').style.backgroundImage = p.avatar ? `url("${p.avatar}")` : '';
   $('name').textContent = p.name || '';
   $('handle').textContent = p.handle ? '@' + p.handle : '';
@@ -218,7 +221,7 @@ function applyDeco(deco, music) {
 // ---------- เล่นเพลงเอง: เบราว์เซอร์ห้ามเปิดเสียงก่อนคนดูแตะจอ → เล่นแบบปิดเสียงไปก่อน แล้วเปิดเสียงทันทีที่แตะ/กด/พิมพ์ครั้งแรก ----------
 function kdAutoMusic(a, skip, hintParent) {
   let hint = null;
-  const showHint = on => { if (!hintParent) return; if (on && !hint) { hint = document.createElement('div'); hint.textContent = '🔊 แตะตรงไหนก็ได้เพื่อเปิดเพลง'; hint.style.cssText = 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;background:rgba(0,0,0,.72);color:#fff;font:600 13px system-ui,sans-serif;padding:8px 16px;border-radius:99px;pointer-events:none;animation:kdHint 1.6s ease-in-out infinite'; const st = document.createElement('style'); st.textContent = '@keyframes kdHint{50%{opacity:.55}}'; document.head.appendChild(st); hintParent.appendChild(hint); } if (!on && hint) { hint.remove(); hint = null; } };
+  const showHint = on => { if (!hintParent) return; if (on && !hint) { hint = document.createElement('div'); hint.textContent = '🔊 แตะตรงไหนก็ได้เพื่อเปิดเพลง'; hint.style.cssText = 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;background:rgba(0,0,0,.72);color:#fff;font:600 13px system-ui,sans-serif;padding:8px 16px;border-radius:99px;white-space:nowrap;pointer-events:none;animation:kdHint 1.6s ease-in-out infinite'; const st = document.createElement('style'); st.textContent = '@keyframes kdHint{50%{opacity:.55}}'; document.head.appendChild(st); hintParent.appendChild(hint); } if (!on && hint) { hint.remove(); hint = null; } };
   const evs = ['pointerdown', 'touchend', 'click', 'keydown'];
   const unlock = e => { if (skip(e)) return; a.muted = false; a.play().then(() => { if (!a.muted) { evs.forEach(n => removeEventListener(n, unlock, true)); showHint(false); } }).catch(() => {}); };
   const start = () => { a.muted = false; return a.play().then(() => showHint(false)).catch(() => { a.muted = true; a.play().catch(() => {}); showHint(true); evs.forEach(n => addEventListener(n, unlock, true)); }); };
