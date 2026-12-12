@@ -22,7 +22,9 @@
   .bio { margin:6px 0 0; font-size:15px; opacity:.9; white-space:pre-wrap; }
   .soc { display:flex; gap:14px; justify-content:center; margin:14px 0 6px; }
   .soc a { color:var(--text); display:grid; place-items:center; transition:transform .2s; } .soc a:hover { transform:translateY(-3px) scale(1.1); }
-  .soc svg { width:30px; height:30px; }
+  .soc a { color:var(--ic,var(--text)); }
+  .soc svg { width:var(--is,30px); height:var(--is,30px); }
+  .soc img { width:var(--is,30px); height:var(--is,30px); object-fit:contain; border-radius:var(--ir,8px); display:block; }
   .fol { display:inline-block; margin-top:6px; font-size:13px; padding:3px 12px; border-radius:99px; background:rgba(255,255,255,.55); }
   .links { position:relative; z-index:4; margin-top:22px; display:flex; flex-direction:column; gap:14px; }
   .lk { position:relative; display:flex; align-items:center; min-height:62px; padding:8px 52px; text-decoration:none; color:var(--btnText); border-radius:var(--radius); font-weight:500; font-size:16px; text-align:center; justify-content:center; transition:transform .18s, box-shadow .18s; animation:in .5s ease both; }
@@ -93,6 +95,7 @@
 </style>
 </head>
 <body>
+<canvas id="fx" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;display:none"></canvas>
 <div class="wrap" id="wrap">
   <button class="share" id="share" title="แชร์"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></button>
   <div id="stk"></div>
@@ -109,6 +112,7 @@
 </div>
 <div class="toast" id="toast">คัดลอกลิงก์แล้ว</div>
 <audio id="aud" loop preload="auto"></audio>
+<script src="/assets/fx.js"></script>
 <script>window.KD_STATIC = {"linkpage":{"bio":"ติดต่องานสปอนเซอร์ | โดเนท :3 👇","bgType":"gradient","bg1":"#12060a","bg2":"#5a0b1c","bgImage":"","bgAnim":true,"textColor":"#fff1f3","font":"Mitr","btnStyle":"soft","btnColor":"#2a0d15","btnText":"#fff1f3","btnRadius":18,"btnShadow":"#e21c3b","showDonate":true,"donateText":"💖 โดเนทให้ {name}","showFollowers":" 576K followers","followersAuto":true,"followersSuffix":"followers","showWork":true,"workText":"🎬 ผลงานสำหรับสปอนเซอร์","donateThumb":"","workThumb":"","donateStyle":{},"workStyle":{},"thumbShape":"rounded","thumbBig":false,"music":{"src":"assets/mxk0fflk74804d.wav","title":"อยากกินนมม (1)","volume":0.35,"x":18,"y":18,"size":78,"on":true,"cover":"assets/mxk0m22s1ac2af.png","hole":true,"arm":true,"shine":true,"coverX":50,"coverY":49,"coverZoom":310,"coverMode":"none","vin1":"#111111","vin2":"#1e1e1e","labelColor":"#8a0a0a","ringColor":"#ffffff","armColor":"#d9d9d9","holeColor":"#111111","glow":false,"glowColor":"#d946ef"},"avatarShape":"circle","avatarRing":"#e21c3b","links":[{"id":"lmxk0mydc","title":"","url":"","thumb":"","on":true},{"id":"lt0","title":"Plants on Fire: Clash & Defend App - App Store","url":"https://plants-on-fire.onelink.me/MKL4/0b9pwnix","thumb":"assets/mxjxcwn0e6a28f.jpg","on":true},{"id":"lt1","title":"KimiGameTiktok — ซื้อคีย์","url":"https://kimigametiktok-shop.onrender.com/","thumb":"assets/mxjxcwyq4007e7.png","on":true},{"id":"lt2","title":"โดเนท เริ่มต้น 1 บาท 20 บาท ส่งเสียงได้","url":"https://sociabuzz.com/kimimc","thumb":"","on":true},{"id":"lt3","title":"sociabuzz ( กดเพื่อโดเนท )","url":"https://sociabuzz.com/kimimc","thumb":"assets/mxjxcx65b9a191.jpg","on":true},{"id":"lt4","title":"\u003c ติดต่องานสปอนเซอร์ / Sponsorship Inquiries >","url":"https://line.me/ti/p/cmzfada4ke","thumb":"","on":true},{"id":"lt5","title":"\u003cไลน์ ติดต่องาน :3 >","url":"https://line.me/ti/p/cMZFAdA4ke","thumb":"assets/mxjxcxcg7330a2.png","on":true},{"id":"lt6","title":"อีเมล ติดต่องาน (kiminotojobb@gmail.com) :3","url":"mailto:kiminotojobb@gmail.com","thumb":"assets/mxjxcxjl097c42.png","on":true},{"id":"lt7","title":"ผลงานของ KimiMc","url":"https://arm258.github.io/kimimc-donation/links/work/","thumb":"assets/mxjxcxt7ab7ebe.png","on":true},{"id":"lt8","title":"\u003cSocial>","url":"https://www.tiktok.com/@axmjax","thumb":"","on":true},{"id":"lt9","title":"แฟนเพจ เฟสบุ้ค","url":"https://www.facebook.com/profile.php?id=61588398687516&locale=th_TH","thumb":"assets/mxjxcy1391c5ad.png","on":true},{"id":"lt10","title":"tiktok","url":"https://www.tiktok.com/@axmjax","thumb":"assets/mxjxcy7af18dd4.png","on":true},{"id":"lt11","title":"Youtube","url":"https://youtube.com/@kimimc1","thumb":"assets/mxjxcyfw78f98d.jpg","on":true},{"id":"lt12","title":"@kimi07x","url":"https://www.instagram.com/kimi07x/","thumb":"assets/mxjxcyotb829fa.png","on":true},{"id":"lt13","title":"เข้าร่วม Discord ของผม","url":"https://discord.gg/7wQhUXjEca","thumb":"assets/mxjxcyv60b35a9.png","on":true},{"id":"lt14","title":"ขอบคุณทุกการสนับสนุนนะคั้บ","url":"https://www.tiktok.com/@axmjax","thumb":"assets/mxjxcz5v014cd2.png","on":true}],"stickers":[]},"profile":{"name":"KimiMC","avatar":"assets/mxj3avxz52f62b.jpg","links":[{"type":"YouTube","url":"https://www.youtube.com/@KimiMc1"},{"type":"TikTok","url":"https://www.tiktok.com/@axmjax"},{"type":"Facebook","url":"https://www.facebook.com/profile.php?id=61588398687516"},{"type":"Instagram","url":"https://www.instagram.com/kimi07x/"}]},"clicks":{},"followersTotal":535000,"statusApi":"https://api.github.com/repos/arm258/kimimc-donation/contents/links/status.json"};</script>
 <script>
 const $ = id => document.getElementById(id);
@@ -119,9 +123,9 @@ const BASE = 480;
 let lp = null, prof = null, stickers = [], sel = null;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ICONS = {
-  YouTube:'<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4" fill="currentColor"/><path d="M10 9v6l5-3z" fill="#fff"/></svg>',
+  YouTube:'<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4" fill="currentColor"/><path d="M10 9v6l5-3z" fill="var(--icoIn,#fff)"/></svg>',
   TikTok:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 3h3a4 4 0 0 0 4 4v3a7 7 0 0 1-4-1.3V15a6 6 0 1 1-6-6v3a3 3 0 1 0 3 3z"/></svg>',
-  Facebook:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M13 21v-7h2.5l.5-3H13V9.5c0-.9.3-1.5 1.6-1.5H16V5.3A20 20 0 0 0 13.8 5C11.6 5 10 6.4 10 8.9V11H7.5v3H10v7z" fill="#fff"/></svg>',
+  Facebook:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M13 21v-7h2.5l.5-3H13V9.5c0-.9.3-1.5 1.6-1.5H16V5.3A20 20 0 0 0 13.8 5C11.6 5 10 6.4 10 8.9V11H7.5v3H10v7z" fill="var(--icoIn,#fff)"/></svg>',
   Instagram:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>',
   X:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 3h4.5l4.2 5.8L17.8 3H20l-6.3 7.3L21 21h-4.5l-4.6-6.3L6.3 21H4l6.9-8z"/></svg>',
   Twitch:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 2 3 6v14h5v3h3l3-3h4l4-4V2zm16 13-3 3h-4l-3 3v-3H6V4h14z"/><path d="M15 7h2v5h-2zM10 7h2v5h-2z"/></svg>',
@@ -142,7 +146,12 @@ function apply() {
   $('av').style.backgroundImage = `url("${prof.avatar || 'assets/kimi-180.png'}")`;
   $('nm').textContent = prof.name; document.title = prof.name + ' | ลิงก์';
   $('bio').textContent = lp.bio || '';
-  $('soc').innerHTML = (prof.links || []).filter(l => l.url).map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener" title="${esc(l.type)}">${ICONS[l.type] || ICONS['เว็บไซต์']}</a>`).join('');
+  const icCol = lp.socialColorOn ? (lp.socialColor || lp.textColor) : lp.textColor;
+  r.setProperty('--ic', icCol); r.setProperty('--is', (lp.socialSize || 30) + 'px'); r.setProperty('--ir', lp.socialRound ? '50%' : '8px');
+  // สีด้านในไอคอน (สามเหลี่ยม YouTube / ตัว f) ให้ตัดกับสีไอคอน
+  const lum = (h => { const n = parseInt(String(h || '#000').replace('#', '').padEnd(6, '0').slice(0, 6), 16); return ((n >> 16 & 255) * .299 + (n >> 8 & 255) * .587 + (n & 255) * .114) / 255; })(icCol);
+  r.setProperty('--icoIn', lum > .6 ? (lp.bg1 && lum > .6 ? '#2a0610' : '#111') : '#fff');
+  $('soc').innerHTML = (prof.links || []).filter(l => l.url && !l.hide).map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener" title="${esc(l.type)}">${l.icon ? `<img src="${esc(l.icon)}" alt="${esc(l.type)}">` : (ICONS[l.type] || ICONS['เว็บไซต์'])}</a>`).join('');
   const ft = lp.followersAuto !== false && folTotal ? fmtShort(folTotal) + ' ' + (lp.followersSuffix ?? 'followers') : lp.showFollowers;
   $('fol').innerHTML = ft ? `<span class="fol">👥 ${esc(ft)}</span>` : '';
   const st = 's-' + (lp.btnStyle || 'soft');
@@ -152,6 +161,7 @@ function apply() {
   h += lp.links.filter(l => l.on !== false && (l.title || l.url)).map((l, i) => btnHtml({ cls: '', href: l.url || '#', id: l.id, text: l.title || l.url, thumb: l.thumb, style: l.style, ext: true, dots: true }, st, i + 2)).join('');
   $('links').innerHTML = h;
   renderStk(); renderDisc();
+  if (window.kdFx) kdFx({ type: lp.fx || 'none', color: lp.fxColorOn ? lp.fxColor : '', amount: lp.fxAmount ?? 1, speed: lp.fxSpeed ?? 1, opacity: lp.fxOpacity ?? .9, front: !!lp.fxFront });
 }
 function btnHtml(b, st, i) {
   const s = b.style || {}, cls = ['lk', st, b.cls];
