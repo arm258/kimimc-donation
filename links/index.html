@@ -56,6 +56,27 @@
   body.edit .stk.sel .hdl { display:block; }
   .hdl.rs { right:-9px; bottom:-9px; cursor:nwse-resize; } .hdl.rt { left:50%; top:-28px; margin-left:-8px; cursor:grab; }
   body.edit .lk { pointer-events:none; }
+  /* แผ่นเสียง */
+  .disc { position:absolute; z-index:9; width:var(--ds,78px); height:var(--ds,78px); cursor:pointer; user-select:none; -webkit-tap-highlight-color:transparent; }
+  .disc .vin { position:absolute; inset:0; border-radius:50%; background:
+      radial-gradient(circle, transparent 0 31%, rgba(255,255,255,.08) 31.5% 32%, transparent 32.5%),
+      repeating-radial-gradient(circle, #111 0 2px, #1e1e1e 2px 3px);
+    box-shadow:0 8px 22px rgba(0,0,0,.35), inset 0 0 0 2px rgba(255,255,255,.06); animation:spin 4s linear infinite; animation-play-state:paused; }
+  .disc .vin::after { content:''; position:absolute; inset:0; border-radius:50%; background:conic-gradient(from 30deg, transparent 0 20%, rgba(255,255,255,.18) 25%, transparent 30% 70%, rgba(255,255,255,.12) 75%, transparent 80%); }
+  .disc .lbl { position:absolute; inset:30%; border-radius:50%; background:var(--shadow) center/cover; border:2px solid rgba(255,255,255,.85); }
+  .disc .lbl::after { content:''; position:absolute; left:50%; top:50%; width:16%; height:16%; margin:-8% 0 0 -8%; border-radius:50%; background:#111; border:1px solid rgba(255,255,255,.6); }
+  .disc.play .vin { animation-play-state:running; }
+  .disc .arm { position:absolute; right:-14%; top:-10%; width:38%; height:62%; transform-origin:85% 10%; transform:rotate(-28deg); transition:transform .5s; pointer-events:none; }
+  .disc .arm i { position:absolute; right:10%; top:6%; width:8%; height:88%; background:linear-gradient(#ddd,#999); border-radius:4px; }
+  .disc .arm b { position:absolute; right:2%; top:0; width:24%; height:24%; border-radius:50%; background:#cfcfcf; box-shadow:0 2px 4px rgba(0,0,0,.3); }
+  .disc.play .arm { transform:rotate(0deg); }
+  .disc .ic { position:absolute; left:50%; bottom:-6px; transform:translate(-50%,100%); font-size:11px; white-space:nowrap; background:rgba(0,0,0,.6); color:#fff; padding:2px 9px; border-radius:99px; opacity:.9; max-width:180px; overflow:hidden; text-overflow:ellipsis; }
+  .disc .hint { position:absolute; inset:0; display:grid; place-items:center; border-radius:50%; background:rgba(0,0,0,.35); color:#fff; font-size:22px; transition:opacity .3s; }
+  .disc.play .hint { opacity:0; }
+  body.edit .disc { outline:1px dashed rgba(0,0,0,.35); outline-offset:4px; }
+  body.edit .disc.sel { outline:2px solid #4fd1ff; }
+  .work-btn { background:linear-gradient(90deg,#1a0c12,#3a1424) !important; color:#ffd1dd !important; border:0 !important; font-weight:700; }
+  @keyframes spin { to { transform:rotate(360deg); } }
   .toast { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:#222; color:#fff; padding:10px 18px; border-radius:99px; font-size:14px; opacity:0; transition:.25s; z-index:20; }
   .toast.show { opacity:1; }
 </style>
@@ -72,10 +93,12 @@
     <div id="fol"></div>
   </div>
   <div class="links" id="links"></div>
+  <div class="disc" id="disc" hidden><div class="vin"></div><div class="lbl" id="discLbl"></div><div class="arm"><i></i><b></b></div><div class="hint">▶</div><div class="ic" id="discT"></div></div>
   <div class="foot"><img src="assets/kimi-180.png" alt="">KDonate</div>
 </div>
 <div class="toast" id="toast">คัดลอกลิงก์แล้ว</div>
-<script>window.KD_STATIC = {"linkpage":{"bio":"ติดต่องานสปอนเซอร์ | โดเนท :3 👇","bgType":"gradient","bg1":"#ffe3e8","bg2":"#ffb3c1","bgImage":"","bgAnim":true,"textColor":"#4a0d1a","font":"Mitr","btnStyle":"soft","btnColor":"#ffffff","btnText":"#4a0d1a","btnRadius":18,"btnShadow":"#e21c3b","showDonate":true,"donateText":"💖 โดเนทให้ {name}","showFollowers":" 576K followers","avatarShape":"circle","avatarRing":"#e21c3b","links":[{"id":"l1","title":"YouTube ช่องหลัก","url":"https://www.youtube.com/@KimiMc1","thumb":"","on":true}],"stickers":[]},"profile":{"name":"KimiMC","avatar":"assets/mxj3avxz52f62b.jpg","links":[{"type":"YouTube","url":"https://www.youtube.com/@KimiMc1"}]},"clicks":{},"statusApi":"https://api.github.com/repos/arm258/kimimc-donation/contents/links/status.json"};</script>
+<audio id="aud" loop preload="auto"></audio>
+<script>window.KD_STATIC = {"linkpage":{"bio":"ติดต่องานสปอนเซอร์ | โดเนท :3 👇","bgType":"gradient","bg1":"#ffe3e8","bg2":"#ffb3c1","bgImage":"","bgAnim":true,"textColor":"#4a0d1a","font":"Mitr","btnStyle":"soft","btnColor":"#ffffff","btnText":"#4a0d1a","btnRadius":18,"btnShadow":"#e21c3b","showDonate":true,"donateText":"💖 โดเนทให้ {name}","showFollowers":" 576K followers","followersAuto":true,"followersSuffix":"followers","showWork":true,"workText":"🎬 ผลงานสำหรับสปอนเซอร์","music":{"src":"","title":"","volume":0.35,"x":18,"y":18,"size":78,"on":false,"cover":""},"avatarShape":"circle","avatarRing":"#e21c3b","links":[{"id":"l1","title":"YouTube ช่องหลัก","url":"https://www.youtube.com/@KimiMc1","thumb":"","on":true}],"stickers":[]},"profile":{"name":"KimiMC","avatar":"assets/mxj3avxz52f62b.jpg","links":[{"type":"YouTube","url":"https://www.youtube.com/@KimiMc1"}]},"clicks":{},"followersTotal":499000,"statusApi":"https://api.github.com/repos/arm258/kimimc-donation/contents/links/status.json"};</script>
 <script>
 const $ = id => document.getElementById(id);
 const EDIT = new URLSearchParams(location.search).has('edit');
@@ -109,19 +132,44 @@ function apply() {
   $('nm').textContent = prof.name; document.title = prof.name + ' | ลิงก์';
   $('bio').textContent = lp.bio || '';
   $('soc').innerHTML = (prof.links || []).filter(l => l.url).map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener" title="${esc(l.type)}">${ICONS[l.type] || ICONS['เว็บไซต์']}</a>`).join('');
-  $('fol').innerHTML = lp.showFollowers ? `<span class="fol">👥 ${esc(lp.showFollowers)}</span>` : '';
+  const ft = lp.followersAuto !== false && folTotal ? fmtShort(folTotal) + ' ' + (lp.followersSuffix ?? 'followers') : lp.showFollowers;
+  $('fol').innerHTML = ft ? `<span class="fol">👥 ${esc(ft)}</span>` : '';
   const st = 's-' + (lp.btnStyle || 'soft');
   let h = '';
   if (lp.showDonate) h += `<a class="lk ${st} donate" href="${STATIC ? 'donate/' : '/'}" data-id="donate">${esc((lp.donateText || '💖 โดเนท').replace('{name}', prof.name))}</a>`;
+  if (lp.showWork) h += `<a class="lk ${st} work-btn" href="${STATIC ? 'work/' : '/work'}" data-id="work">${esc(lp.workText || '🎬 ผลงาน')}</a>`;
   h += lp.links.filter(l => l.on !== false && (l.title || l.url)).map((l, i) => `<a class="lk ${st}" href="${esc(l.url || '#')}" target="_blank" rel="noopener" data-id="${esc(l.id)}" style="animation-delay:${(i + 1) * 60}ms">${l.thumb ? `<span class="th" style="background-image:url('${esc(l.thumb)}')"></span>` : ''}${esc(l.title || l.url)}<span class="dots">⋮</span></a>`).join('');
   $('links').innerHTML = h;
-  renderStk();
+  renderStk(); renderDisc();
 }
 function renderStk() {
   const host = $('stk'), sc = $('wrap').clientWidth / BASE;
   host.innerHTML = stickers.map(s => `<div class="stk ${s.layer === 'back' ? 'back' : 'front'} ${s.anim ? 'anim-' + s.anim : ''} ${sel === s.id ? 'sel' : ''}" data-id="${s.id}" style="left:${s.x * sc}px;top:${s.y * sc}px;width:${s.w * sc}px;transform:rotate(${s.rot || 0}deg) scaleX(${s.flip ? -1 : 1});opacity:${s.opacity ?? 1}"><img src="${esc(s.src)}" alt=""><i class="hdl rs"></i><i class="hdl rt"></i></div>`).join('');
 }
-addEventListener('resize', renderStk);
+addEventListener('resize', () => { renderStk(); renderDisc(); });
+let folTotal = 0;
+const fmtShort = n => n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace(/\.0$/, '') + 'M' : n >= 1e3 ? (n / 1e3).toFixed(n >= 1e5 ? 0 : 1).replace(/\.0$/, '') + 'K' : String(n);
+// ---------- เพลงพื้นหลัง (แผ่นเสียง) ----------
+const aud = $('aud'); let wantPlay = false, curSrc = '';
+function renderDisc() {
+  const m = lp && lp.music, d = $('disc');
+  if (!m || !m.on || !m.src) { d.hidden = true; if (!aud.paused) aud.pause(); return; }
+  d.hidden = false;
+  const W = $('wrap').clientWidth, sc = W / BASE;
+  d.style.setProperty('--ds', (m.size || 78) * sc + 'px');
+  d.style.left = (m.x ?? 18) * sc + 'px'; d.style.top = (m.y ?? 18) * sc + 'px';
+  $('discLbl').style.backgroundImage = `url("${m.cover || prof.avatar || 'assets/kimi-180.png'}")`;
+  $('discT').textContent = m.title ? '♪ ' + m.title : '';
+  $('discT').hidden = !m.title;
+  aud.volume = Math.max(0, Math.min(1, m.volume ?? .35));
+  if (curSrc !== m.src) { curSrc = m.src; aud.src = m.src; if (!EDIT) tryPlay(); }
+}
+function setPlayUi() { $('disc').classList.toggle('play', !aud.paused); }
+function tryPlay() { wantPlay = true; aud.play().then(setPlayUi).catch(() => setPlayUi()); }
+aud.onplay = aud.onpause = setPlayUi;
+// เบราว์เซอร์ไม่ยอมให้เล่นเสียงเองจนกว่าคนดูจะแตะหน้าเว็บครั้งแรก → เล่นทันทีที่แตะ
+addEventListener('pointerdown', e => { if (EDIT || !lp?.music?.on || e.target.closest('#disc')) return; if (aud.paused && wantPlay) aud.play().catch(() => {}); }, { once: true });
+$('disc').addEventListener('click', () => { if (EDIT) return; if (aud.paused) { wantPlay = true; aud.play().catch(() => {}); } else { wantPlay = false; aud.pause(); } });
 $('share').onclick = () => { navigator.clipboard?.writeText(location.href.split('?')[0]); const t = $('toast'); t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 1600); };
 $('links').addEventListener('click', e => { const a = e.target.closest('.lk'); if (!a || EDIT) return; const id = a.dataset.id; if (!id || id === 'donate') return;
   const base = STATIC ? liveUrl : ''; if (STATIC && !base) return;
@@ -132,6 +180,9 @@ if (EDIT) {
   document.body.classList.add('edit');
   let drag = null;
   addEventListener('pointerdown', e => {
+    if (e.target.closest('#disc')) { e.preventDefault(); const m = lp.music; sel = 'disc'; renderStk(); $('disc').classList.add('sel'); post('links-select', 'disc');
+      drag = { disc: true, sx:e.clientX, sy:e.clientY, ox:m.x ?? 18, oy:m.y ?? 18, sc: $('wrap').clientWidth / BASE }; return; }
+    $('disc').classList.remove('sel');
     const el = e.target.closest('.stk');
     if (!el) { if (sel) { sel = null; renderStk(); post('links-select', null); } return; }
     e.preventDefault();
@@ -141,23 +192,26 @@ if (EDIT) {
     drag = { s, mode: e.target.classList.contains('rs') ? 'rs' : e.target.classList.contains('rt') ? 'rt' : 'mv', sx:e.clientX, sy:e.clientY, ox:s.x, oy:s.y, ow:s.w, sc: $('wrap').clientWidth / BASE, cx:r.left + r.width / 2, cy:r.top + r.height / 2 };
   });
   addEventListener('pointermove', e => {
+    if (drag && drag.disc) { lp.music.x = Math.round(drag.ox + (e.clientX - drag.sx) / drag.sc); lp.music.y = Math.round(drag.oy + (e.clientY - drag.sy) / drag.sc); renderDisc(); return; }
     if (!drag) return; const { s, sc } = drag;
     if (drag.mode === 'mv') { s.x = Math.round(drag.ox + (e.clientX - drag.sx) / sc); s.y = Math.round(drag.oy + (e.clientY - drag.sy) / sc); }
     if (drag.mode === 'rs') s.w = Math.max(16, Math.round(drag.ow + (e.clientX - drag.sx) / sc));
     if (drag.mode === 'rt') s.rot = Math.round(Math.atan2(e.clientY - drag.cy, e.clientX - drag.cx) * 180 / Math.PI + 90);
     renderStk();
   });
-  addEventListener('pointerup', () => { if (drag) { drag = null; post('links-stickers', stickers); } });
-  addEventListener('message', e => { const m = e.data; if (!m || !m.kd || m.type !== 'links-preview') return; lp = m.data.linkpage; prof = m.data.profile; stickers = lp.stickers || []; sel = m.data.sel ?? sel; apply(); });
+  addEventListener('pointerup', () => { if (drag && drag.disc) { drag = null; post('links-music', { x: lp.music.x, y: lp.music.y }); return; } if (drag) { drag = null; post('links-stickers', stickers); } });
+  addEventListener('message', e => { const m = e.data; if (!m || !m.kd || m.type !== 'links-preview') return; lp = m.data.linkpage; prof = m.data.profile; folTotal = m.data.followersTotal || folTotal; stickers = lp.stickers || []; sel = m.data.sel ?? sel; apply(); if (sel === 'disc') $('disc').classList.add('sel');
+    if (m.data.musicTest === 'play') { aud.play().catch(() => {}); } else if (m.data.musicTest === 'stop') aud.pause(); });
 }
 if (STATIC) {
-  lp = STATIC.linkpage; prof = STATIC.profile; stickers = lp.stickers || []; apply();
+  lp = STATIC.linkpage; prof = STATIC.profile; folTotal = STATIC.followersTotal || 0; stickers = lp.stickers || []; apply();
   (async () => { try {
     const j = await (await fetch(STATIC.statusApi, { cache:'no-store' })).json();
     const st = JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g, '')))));
+    if (st.followersTotal) { folTotal = st.followersTotal; apply(); }
     if (st.online && st.donateUrl) { await fetch(st.donateUrl + '/api/page', { cache:'no-store' }); liveUrl = st.donateUrl; apply(); }
   } catch {} })();
-} else fetch('/api/links').then(r => r.json()).then(j => { lp = j.linkpage; prof = j.profile; stickers = lp.stickers || []; apply(); if (EDIT) post('links-ready', {}); });
+} else fetch('/api/links').then(r => r.json()).then(j => { lp = j.linkpage; prof = j.profile; folTotal = j.followersTotal || 0; stickers = lp.stickers || []; apply(); if (EDIT) post('links-ready', {}); });
 </script>
 </body>
 </html>
