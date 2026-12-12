@@ -93,6 +93,16 @@
 </style>
 </head>
 <body>
+<canvas id="fx" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;display:none"></canvas>
+<div id="pdisc" hidden title="เพลง (กดเพื่อเล่น/หยุด)" style="position:fixed;left:16px;bottom:16px;width:62px;height:62px;z-index:50;cursor:pointer"><div class="pv"></div><div class="pl" id="pdiscL"></div><div class="ph">▶</div></div>
+<audio id="paud" loop preload="auto"></audio>
+<style>
+  #pdisc .pv { position:absolute; inset:0; border-radius:50%; background:repeating-radial-gradient(circle, var(--v1,#111) 0 2px, var(--v2,#1e1e1e) 2px 3px); box-shadow:0 6px 18px rgba(0,0,0,.4), 0 0 var(--glw,0) var(--glc,transparent); animation:pspin var(--spin,4s) linear infinite paused; }
+  #pdisc .pl { position:absolute; inset:var(--li,30%); border-radius:50%; background:var(--lc,#e21c3b) center/cover no-repeat; border:2px solid var(--rc,#fff); animation:pspin var(--spin,4s) linear infinite paused; }
+  #pdisc .ph { position:absolute; inset:0; display:grid; place-items:center; color:#fff; font-size:18px; background:rgba(0,0,0,.35); border-radius:50%; transition:opacity .3s; }
+  #pdisc.play .pv, #pdisc.play .pl { animation-play-state:running; } #pdisc.play .ph { opacity:0; }
+  @keyframes pspin { to { transform:rotate(360deg); } }
+</style>
 <div class="wrap" id="wrap">
   <div class="cover" id="cover"></div>
   <div id="stickers"></div>
@@ -134,6 +144,7 @@
 </div>
 
 <script src="../assets/qrcode.js"></script>
+<script src="/assets/fx.js"></script>
 <script>window.KD_STATIC = {"page":{"profile":{"name":"KimiMC","handle":"KimiMc","bio":"ขอบคุณนะจ๊ะไอหนู ~","avatar":"../assets/mxj3avxz52f62b.jpg","cover":"../assets/mxj3b3jh3aad00.png","pageBg":"","theme":"#e21c3b","pageColor":"#12060a","cardColor":"#1f0c12","textColor":"#fff1f3","font":"Prompt","links":[{"type":"YouTube","url":"https://www.youtube.com/@KimiMc1"},{"type":"TikTok","url":"https://www.tiktok.com/@axmjax"},{"type":"Facebook","url":"https://www.facebook.com/profile.php?id=61588398687516"},{"type":"Instagram","url":"https://www.instagram.com/kimi07x/"}]},"stickers":[],"donate":{"presets":[10,20,100],"min":10,"max":50000,"maxMessage":255,"expireMin":15,"maxName":32,"thanks":"ขอบคุณมากๆ นะคับ ~"},"ready":true,"accountName":"นาย ฉัตรชัย เมืองแก้ว","widgetOnline":false},"ppId":"0970281079","statusApi":"https://api.github.com/repos/arm258/kimimc-donation/contents/links/status.json"};</script>
 <script>
 const $ = id => document.getElementById(id);
@@ -179,6 +190,27 @@ function applyProfile(p) {
   $('foot').textContent = '© ' + (p.name || '') + ' · ระบบโดเนทส่วนตัว';
 }
 
+// ---------- เอฟเฟกต์พื้นหลัง + เพลง (ตั้งในหลังบ้าน → หน้ารับเงิน) ----------
+let pmSrc = '';
+function applyDeco(deco, music) {
+  const d = deco || {};
+  if (window.kdFx) kdFx({ type: d.fx || 'none', color: d.fxColorOn ? d.fxColor : '', amount: d.fxAmount ?? 1, speed: d.fxSpeed ?? 1, opacity: d.fxOpacity ?? .9, front: !!d.fxFront, z: -1, zFront: 40 });
+  const el = $('pdisc'), a = $('paud');
+  if (!music || !music.src) { el.hidden = true; a.pause(); return; }
+  el.hidden = false; const st = el.style;
+  st.setProperty('--v1', music.vin1 || '#111111'); st.setProperty('--v2', music.vin2 || '#1e1e1e'); st.setProperty('--lc', music.labelColor || '#e21c3b'); st.setProperty('--rc', music.ringColor || '#fff');
+  st.setProperty('--li', ((100 - (music.labelSize || 40)) / 2) + '%'); st.setProperty('--spin', (music.spin || 4) + 's');
+  st.setProperty('--glw', music.glow ? (music.glowSize || 18) + 'px' : '0'); st.setProperty('--glc', music.glowColor || '#ff4d6d');
+  const img = music.coverMode === 'none' ? '' : (music.cover || (page && page.profile && page.profile.avatar) || '');
+  $('pdiscL').style.backgroundImage = img ? `url("${img}")` : 'none';
+  if (img && music.coverZoom > 100) { $('pdiscL').style.backgroundSize = music.coverZoom + '%'; $('pdiscL').style.backgroundPosition = `${music.coverX ?? 50}% ${music.coverY ?? 50}%`; }
+  a.volume = Math.max(0, Math.min(1, music.volume ?? .35));
+  if (pmSrc !== music.src) { pmSrc = music.src; a.src = music.src; if (!new URLSearchParams(location.search).has('edit')) a.play().catch(() => {}); }
+}
+(() => { const a = document.getElementById('paud'), el = document.getElementById('pdisc');
+  const ui = () => el.classList.toggle('play', !a.paused); a.onplay = a.onpause = ui;
+  el.onclick = () => { if (a.paused) a.play().catch(() => {}); else a.pause(); };
+  addEventListener('pointerdown', e => { if (!e.target.closest('#pdisc') && a.paused && pmSrc && !new URLSearchParams(location.search).has('edit')) a.play().catch(() => {}); }, { once: true }); })();
 function applyDonate(d) {
   $('presets').innerHTML = (d.presets || []).map(v => `<button type="button" data-v="${v}">${v}</button>`).join('');
   $('msg').maxLength = d.maxMessage || 255;
@@ -234,7 +266,7 @@ if (EDIT) {
   document.addEventListener('pointerup', () => { if (drag) { drag = null; postParent('stickers', stickers); } });
   window.addEventListener('message', e => {
     const m = e.data; if (!m || !m.kd) return;
-    if (m.type === 'preview') { applyProfile(m.data.profile); stickers = m.data.stickers || []; selected = m.data.selected ?? selected; renderStickers(); }
+    if (m.type === 'preview') { applyProfile(m.data.profile); stickers = m.data.stickers || []; selected = m.data.selected ?? selected; renderStickers(); if (m.data.deco) applyDeco(m.data.deco, m.data.music); }
   });
 }
 window.addEventListener('resize', renderStickers);
@@ -338,7 +370,7 @@ async function load() {
         if (st.online && st.donateUrl) { const live = await (await fetch(st.donateUrl + '/api/page', { cache:'no-store' })).json(); API = st.donateUrl; page = { ...page, ...live, profile: page.profile, stickers: page.stickers }; }
       } catch {}
     } else page = await (await fetch('/api/page')).json();
-    applyProfile(page.profile); applyDonate(page.donate);
+    applyProfile(page.profile); applyDonate(page.donate); applyDeco(page.deco, page.music);
     stickers = page.stickers || []; renderStickers();
     $('dot').classList.toggle('on', page.widgetOnline);
     $('statusText').textContent = page.widgetOnline ? 'กำลังไลฟ์ · ข้อความขึ้นจอทันที' : 'ตอนนี้ไม่ได้ไลฟ์';
