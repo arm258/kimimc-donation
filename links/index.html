@@ -245,12 +245,22 @@ function renderDisc() {
   aud.volume = Math.max(0, Math.min(1, m.volume ?? .35));
   if (curSrc !== m.src) { curSrc = m.src; aud.src = m.src; if (!EDIT) tryPlay(); }
 }
-function setPlayUi() { $('disc').classList.toggle('play', !aud.paused); }
-function tryPlay() { wantPlay = true; aud.play().then(setPlayUi).catch(() => setPlayUi()); }
-aud.onplay = aud.onpause = setPlayUi;
+
+// ---------- เล่นเพลงเอง: เบราว์เซอร์ห้ามเปิดเสียงก่อนคนดูแตะจอ → เล่นแบบปิดเสียงไปก่อน แล้วเปิดเสียงทันทีที่แตะ/กด/พิมพ์ครั้งแรก ----------
+function kdAutoMusic(a, skip, hintParent) {
+  let hint = null;
+  const showHint = on => { if (!hintParent) return; if (on && !hint) { hint = document.createElement('div'); hint.textContent = '🔊 แตะตรงไหนก็ได้เพื่อเปิดเพลง'; hint.style.cssText = 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;background:rgba(0,0,0,.72);color:#fff;font:600 13px system-ui,sans-serif;padding:8px 16px;border-radius:99px;pointer-events:none;animation:kdHint 1.6s ease-in-out infinite'; const st = document.createElement('style'); st.textContent = '@keyframes kdHint{50%{opacity:.55}}'; document.head.appendChild(st); hintParent.appendChild(hint); } if (!on && hint) { hint.remove(); hint = null; } };
+  const evs = ['pointerdown', 'touchend', 'click', 'keydown'];
+  const unlock = e => { if (skip(e)) return; a.muted = false; a.play().then(() => { if (!a.muted) { evs.forEach(n => removeEventListener(n, unlock, true)); showHint(false); } }).catch(() => {}); };
+  const start = () => { a.muted = false; return a.play().then(() => showHint(false)).catch(() => { a.muted = true; a.play().catch(() => {}); showHint(true); evs.forEach(n => addEventListener(n, unlock, true)); }); };
+  return { start, stop: () => { showHint(false); evs.forEach(n => removeEventListener(n, unlock, true)); } };
+}
+let kdAm = null;
+function setPlayUi() { $('disc').classList.toggle('play', !aud.paused && !aud.muted); }
+function tryPlay() { wantPlay = true; if (!kdAm) kdAm = kdAutoMusic(aud, e => EDIT || !wantPlay || (e && e.target.closest && e.target.closest('#disc')), document.body); kdAm.start().then(setPlayUi); }
+aud.onplay = aud.onpause = aud.onvolumechange = setPlayUi;
 // เบราว์เซอร์ไม่ยอมให้เล่นเสียงเองจนกว่าคนดูจะแตะหน้าเว็บครั้งแรก → เล่นทันทีที่แตะ
-addEventListener('pointerdown', e => { if (EDIT || !lp?.music?.on || e.target.closest('#disc')) return; if (aud.paused && wantPlay) aud.play().catch(() => {}); }, { once: true });
-$('disc').addEventListener('click', () => { if (EDIT) return; if (aud.paused) { wantPlay = true; aud.play().catch(() => {}); } else { wantPlay = false; aud.pause(); } });
+$('disc').addEventListener('click', () => { if (EDIT) return; if (aud.paused || aud.muted) { wantPlay = true; aud.muted = false; aud.play().catch(() => {}); kdAm && kdAm.stop(); } else { wantPlay = false; aud.pause(); kdAm && kdAm.stop(); } });
 $('share').onclick = () => { navigator.clipboard?.writeText(location.href.split('?')[0]); const t = $('toast'); t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 1600); };
 $('links').addEventListener('click', e => { const a = e.target.closest('.lk'); if (!a || EDIT) return; const id = a.dataset.id; if (!id || id === 'donate') return;
   const base = STATIC ? liveUrl : ''; if (STATIC && !base) return;
