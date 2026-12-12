@@ -364,7 +364,7 @@ function showQr() {
       const j = await (await fetch(API + '/api/donate/' + c.id)).json();
       if (j.status === 'paid') showPaid();
     } catch {}
-  }, 2500);
+  }, 1500);
 }
 function showPaid() {
   clearInterval(pollTimer); clearInterval(tickTimer);
