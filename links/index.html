@@ -95,6 +95,7 @@
 </style>
 </head>
 <body>
+<video id="bgv" muted loop playsinline autoplay preload="auto" style="position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;display:none;pointer-events:none"></video><video id="bgov" muted loop playsinline autoplay preload="auto" style="position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;display:none;pointer-events:none;mix-blend-mode:screen"></video><div id="bgdim" style="position:fixed;inset:0;z-index:0;pointer-events:none;display:none"></div>
 <canvas id="fx" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;display:none"></canvas>
 <div class="wrap" id="wrap">
   <button class="share" id="share" title="แชร์"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></button>
@@ -161,6 +162,7 @@ function apply() {
   h += lp.links.filter(l => l.on !== false && (l.title || l.url)).map((l, i) => btnHtml({ cls: '', href: l.url || '#', id: l.id, text: l.title || l.url, thumb: l.thumb, style: l.style, ext: true, dots: true }, st, i + 2)).join('');
   $('links').innerHTML = h;
   renderStk(); renderDisc();
+  applyBgVideo(lp.bgVideo, lp.bgVideoDim, lp.bgVideoBlur); applyOverlay(lp.bgOverlay, lp.bgOverlayOpacity);
   if (window.kdFx) kdFx({ type: lp.fx || 'none', color: lp.fxColorOn ? lp.fxColor : '', amount: lp.fxAmount ?? 1, speed: lp.fxSpeed ?? 1, opacity: lp.fxOpacity ?? .9, front: !!lp.fxFront });
 }
 function btnHtml(b, st, i) {
@@ -182,6 +184,20 @@ function btnHtml(b, st, i) {
   return `<a class="${cls.join(' ')}" href="${esc(b.href)}" ${b.ext ? 'target="_blank" rel="noopener"' : ''} data-id="${esc(b.id)}" style="${css}">${b.thumb ? `<span class="th ${shape} ${lp.thumbBig ? 'big' : ''}" style="background-image:url('${esc(b.thumb)}')"></span>` : ''}${esc(b.text)}${b.dots ? '<span class="dots">⋮</span>' : ''}</a>`;
 }
 function hexA(hex, a) { const h = (hex || '#fff').replace('#', ''); const n = parseInt(h.length === 3 ? h.replace(/./g, '$&$&') : h, 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; }
+function applyBgVideo(src, dim, blur) {
+  const v = $('bgv'), d = $('bgdim');
+  if (!src) { v.style.display = d.style.display = 'none'; if (v.getAttribute('src')) { v.removeAttribute('src'); v.load(); } return; }
+  if (STATIC && src.startsWith('/assets/')) src = src.slice(1);
+  if (v.getAttribute('src') !== src) { v.src = src; v.play().catch(() => {}); }
+  v.style.display = 'block'; v.style.filter = blur ? `blur(${blur}px)` : ''; v.style.transform = blur ? 'scale(1.06)' : '';
+  d.style.display = 'block'; d.style.background = `rgba(0,0,0,${dim ?? .25})`;
+}
+function applyOverlay(src, op) {
+  const v = $('bgov'); if (!src) { v.style.display = 'none'; return; }
+  if (STATIC && src.startsWith('/assets/')) src = src.slice(1);
+  if (v.getAttribute('src') !== src) { v.src = src; v.play().catch(() => {}); }
+  v.style.display = 'block'; v.style.opacity = op ?? .9;
+}
 function renderStk() {
   const host = $('stk'), sc = $('wrap').clientWidth / BASE;
   host.innerHTML = stickers.map(s => `<div class="stk ${s.layer === 'back' ? 'back' : 'front'} ${s.anim ? 'anim-' + s.anim : ''} ${sel === s.id ? 'sel' : ''}" data-id="${s.id}" style="left:${s.x * sc}px;top:${s.y * sc}px;width:${s.w * sc}px;transform:rotate(${s.rot || 0}deg) scaleX(${s.flip ? -1 : 1});opacity:${s.opacity ?? 1}"><img src="${esc(s.src)}" alt=""><i class="hdl rs"></i><i class="hdl rt"></i></div>`).join('');
