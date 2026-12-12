@@ -351,7 +351,7 @@ function showQr() {
     <div class="small" style="margin-top:6px">สแกนด้วยแอปธนาคารหรือ TrueMoney Wallet ได้เลย<br>บนมือถือ: กดค้างที่ QR เพื่อบันทึกรูป แล้วเปิดในแอปธนาคาร</div>
     <div class="row"><button class="ghost" id="closeBtn">ยกเลิก</button></div>`;
   $('modal').classList.add('show');
-  $('closeBtn').onclick = closeModal;
+  $('closeBtn').onclick = () => { if (c.id && !c.offline) fetch(API + '/api/donate/cancel', { method:'POST', headers:{'Content-Type':'text/plain'}, body: JSON.stringify({ id: c.id }) }).catch(() => {}); closeModal(); };
   clearInterval(pollTimer); clearInterval(tickTimer);
   const tick = () => {
     const s = Math.max(0, Math.round((c.expiresAt - Date.now()) / 1000));
