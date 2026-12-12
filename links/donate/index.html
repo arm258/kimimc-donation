@@ -299,15 +299,25 @@ $('msg').addEventListener('input', () => { $('count').textContent = $('msg').val
 try { const n = localStorage.getItem('kd_name'); if (n) { $('dname').value = n; $('remember').checked = true; } } catch {}
 
 // หาที่อยู่ของโปรแกรมที่กำลังเปิดอยู่ (ลิงก์ tunnel เปลี่ยนได้เวลาเน็ตหลุด) · ลองซ้ำจนกว่าจะหมดเวลา
-let ghCalls = 0;
+// อ่านสถานะ (ลิงก์โปรแกรม + ยอดผู้ติดตาม) · ลองจากหน้าเว็บเดียวกันก่อน แล้วค่อย raw · GitHub API ใช้เป็นตัวสุดท้ายนาน ๆ ครั้ง
+// (GitHub API จำกัด 60 ครั้ง/ชม. ต่อ IP — เน็ตมือถือหลายคนใช้ IP เดียวกัน เลยโดนบล็อกบ่อย)
+let kdApiAt = 0;
+async function kdStatusAll(rel, force) {
+  const t = Date.now(), api = STATIC.statusApi || '';
+  const m = api.match(/repos\/([^/]+)\/([^/]+)\/contents\/(.+)$/);
+  const get = async (u, b64) => { try { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) return null; const j = await r.json(); return b64 ? JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g, ''))))) : j; } catch { return null; } };
+  const srcs = [get(new URL(rel + '?t=' + t, location.href).href, 0)];
+  if (m) srcs.push(get(`https://raw.githubusercontent.com/${m[1]}/${m[2]}/main/${m[3]}?t=${t}`, 0));
+  let out = (await Promise.all(srcs)).filter(Boolean);
+  if (api && (force || !out.length || out.every(s => !s.online)) && t - kdApiAt > (force ? 20000 : 60000)) { kdApiAt = t; const a = await get(api + (api.includes('?') ? '&' : '?') + 'ref=main&t=' + t, 1); if (a) out.push(a); }
+  return out.sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
+}
 async function tryLive(url) { try { const r = await fetch(url + '/api/page', { cache:'no-store' }); if (!r.ok) return null; return await r.json(); } catch { return null; } }
 async function findLive(ms) {
   const end = Date.now() + ms; let known = API;
   while (true) {
     if (known) { const live = await tryLive(known); if (live) { API = known; return live; } }
-    if (ghCalls < 40) { try { ghCalls++; const j = await (await fetch(STATIC.statusApi + (STATIC.statusApi.includes('?') ? '&' : '?') + 'ref=main&t=' + Date.now(), { cache:'no-store' })).json();
-      const st = JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g, '')))));
-      if (st.online && st.donateUrl) { const live = await tryLive(st.donateUrl); if (live) { API = st.donateUrl; return live; } known = st.donateUrl; } } catch {} }
+    for (const force of [false, true]) { try { for (const st of await kdStatusAll('../status.json', force)) { if (st.online && st.donateUrl && st.donateUrl !== known) { const live = await tryLive(st.donateUrl); if (live) { API = st.donateUrl; return live; } } } } catch {} }
     if (Date.now() + 2500 > end) return null;
     await new Promise(r => setTimeout(r, 2500));
   }
@@ -408,11 +418,7 @@ async function load() {
   try {
     if (STATIC) {
       page = STATIC.page;
-      try {
-        const j = await (await fetch(STATIC.statusApi, { cache:'no-store' })).json();
-        const st = JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g, '')))));
-        if (st.online && st.donateUrl) { const live = await (await fetch(st.donateUrl + '/api/page', { cache:'no-store' })).json(); API = st.donateUrl; page = { ...page, ...live, profile: page.profile, stickers: page.stickers }; }
-      } catch {}
+      try { const live = await findLive(1000); if (live) page = { ...page, ...live, profile: page.profile, stickers: page.stickers }; } catch {}
     } else page = await (await fetch('/api/page')).json();
     applyProfile(page.profile); applyDonate(page.donate); applyDeco(page.deco, page.music);
     stickers = page.stickers || []; renderStickers();
