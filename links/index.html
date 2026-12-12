@@ -154,7 +154,22 @@ function apply() {
   r.setProperty('--icoIn', lum > .6 ? (lp.bg1 && lum > .6 ? '#2a0610' : '#111') : '#fff');
   $('soc').innerHTML = (prof.links || []).filter(l => l.url && !l.hide).map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener" title="${esc(l.type)}">${l.icon ? `<img src="${esc(l.icon)}" alt="${esc(l.type)}">` : (ICONS[l.type] || ICONS['เว็บไซต์'])}</a>`).join('');
   const ft = lp.followersAuto !== false && folTotal ? fmtShort(folTotal) + ' ' + (lp.followersSuffix ?? 'followers') : lp.showFollowers;
-  $('fol').innerHTML = ft ? `<span class="fol">👥 ${esc(ft)}</span>` : '';
+  { const fs = lp.folSt || {}; let ic = '', css = '';
+    const isz = fs.iconSize || 16;
+    if (fs.icon === 'img' && fs.img) ic = `<img src="${esc(fs.img)}" alt="" style="width:${isz}px;height:${isz}px;object-fit:contain;vertical-align:middle;margin-right:5px">`;
+    else if (fs.icon !== 'none') ic = `<span style="font-size:${isz}px;margin-right:4px">${esc(fs.emoji || '👥')}</span>`;
+    if (fs.color) css += `color:${fs.color};`;
+    if (fs.size) css += `font-size:${fs.size}px;`;
+    if (fs.weight) css += `font-weight:${fs.weight};`;
+    if (fs.font) { css += `font-family:'${fs.font}',sans-serif;`; let fl = document.getElementById('folFont'); if (!fl) { fl = document.createElement('link'); fl.id = 'folFont'; fl.rel = 'stylesheet'; document.head.appendChild(fl); } fl.href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(fs.font)}:wght@400;500;600;700;800&display=swap`; }
+    if (fs.bgOn === false) css += 'background:transparent;padding-left:0;padding-right:0;';
+    else if (fs.bg) { const n = parseInt(fs.bg.slice(1), 16); css += `background:rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${fs.bgOpacity ?? .55});`; }
+    else if (fs.bgOpacity != null) css += `background:rgba(255,255,255,${fs.bgOpacity});`;
+    if (fs.borderW) css += `border:${fs.borderW}px solid ${fs.borderC || '#ffffff'};`;
+    if (fs.radius != null) css += `border-radius:${fs.radius}px;`;
+    if (fs.strokeW) css += `-webkit-text-stroke:${fs.strokeW}px ${fs.strokeC || '#000000'};paint-order:stroke fill;`;
+    const sh = []; if (fs.shadow) sh.push('0 2px 4px rgba(0,0,0,.55)'); if (fs.glowW) sh.push(`0 0 ${fs.glowW}px ${fs.glowC || '#ff2d55'}`, `0 0 ${fs.glowW * 2}px ${fs.glowC || '#ff2d55'}`); if (sh.length) css += `text-shadow:${sh.join(',')};`;
+    $('fol').innerHTML = ft ? `<span class="fol" style="${css}">${ic}${esc(ft)}</span>` : ''; }
   const st = 's-' + (lp.btnStyle || 'soft');
   let h = '';
   if (lp.showDonate) h += btnHtml({ cls: 'donate', href: STATIC ? 'donate/' : '/', id: 'donate', text: (lp.donateText || '💖 โดเนท').replace('{name}', prof.name), thumb: lp.donateThumb, style: lp.donateStyle, ext: false }, st, 0);
