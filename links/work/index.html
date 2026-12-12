@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ผลงาน</title>
+<link rel="icon" href="../assets/kimi-180.png">
+<script src="../assets/fonts.js"></script>
+<style>
+  :root { --a:#ff7aa2; --bg:#150b0f; --card:#1f1116; --line:rgba(255,255,255,.09); --t:#fff; --m:rgba(255,255,255,.62); --font:'Noto Sans Thai'; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; background:var(--bg); color:var(--t); font-family:var(--font),'Noto Sans Thai','Prompt',sans-serif; -webkit-font-smoothing:antialiased; }
+  body::before { content:''; position:fixed; inset:0; pointer-events:none; background:
+    radial-gradient(900px 600px at 0% 0%, color-mix(in srgb,var(--a) 14%,transparent), transparent 60%),
+    linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px) 0 0/72px 72px,
+    linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px) 0 0/72px 72px; z-index:0; }
+  a { color:inherit; text-decoration:none; }
+  .w { position:relative; z-index:1; max-width:1264px; margin:0 auto; padding:0 24px; }
+  nav { position:sticky; top:0; z-index:20; background:color-mix(in srgb,var(--bg) 88%,transparent); backdrop-filter:blur(10px); border-bottom:1px solid var(--line); }
+  nav .w { display:flex; align-items:center; height:84px; gap:20px; }
+  .logo { display:flex; align-items:center; gap:10px; font-weight:800; font-size:30px; letter-spacing:-.5px; }
+  .logo .k { width:36px; height:36px; border-radius:10px; background:var(--a); color:#3a0f1d; display:grid; place-items:center; font-size:20px; font-weight:900; transform:rotate(-8deg); }
+  .logo .dot { color:var(--a); }
+  nav .sp { flex:1; }
+  nav .nl { font-weight:600; font-size:15px; opacity:.9; }
+  .btn-o { border:1px solid rgba(255,255,255,.18); border-radius:12px; padding:14px 18px; font-weight:700; font-size:15px; display:inline-flex; gap:6px; align-items:center; transition:.2s; }
+  .btn-o:hover { border-color:var(--a); color:var(--a); }
+  /* hero */
+  .hero { display:grid; grid-template-columns:1.05fr .95fr; gap:60px; align-items:center; padding:80px 0 90px; }
+  .kick { color:var(--a); font-weight:800; letter-spacing:2.5px; font-size:13px; display:flex; align-items:center; gap:10px; text-transform:uppercase; }
+  .kick::before { content:''; width:10px; height:10px; border-radius:50%; background:var(--a); box-shadow:0 0 0 4px color-mix(in srgb,var(--a) 25%,transparent); }
+  .kick.nodot::before { display:none; }
+  h1 { font-size:clamp(56px,8vw,104px); line-height:1; margin:26px 0 30px; color:var(--a); font-weight:800; letter-spacing:-2px; }
+  .intro { font-size:22px; font-weight:700; line-height:1.9; white-space:pre-line; margin:0; }
+  .sub { color:var(--m); margin:22px 0 32px; font-size:16px; }
+  .plats { display:grid; grid-template-columns:1fr 1fr; gap:14px; max-width:616px; }
+  .pc { background:color-mix(in srgb,var(--card) 80%,transparent); border:1px solid var(--line); border-radius:14px; padding:22px 20px 18px; display:block; transition:.2s; }
+  .pc:hover { border-color:color-mix(in srgb,var(--a) 50%,transparent); transform:translateY(-2px); }
+  .pc .h { display:flex; align-items:center; gap:10px; font-weight:700; font-size:16px; }
+  .pc .h svg { width:22px; height:22px; color:var(--a); }
+  .pc .n { font-size:36px; font-weight:800; margin:18px 0 2px; letter-spacing:-.5px; font-variant-numeric:tabular-nums; }
+  .pc .l { color:var(--m); font-size:13px; }
+  .pc .f { display:flex; justify-content:space-between; border-top:1px solid var(--line); margin-top:18px; padding-top:14px; color:var(--a); font-weight:700; font-size:14px; }
+  .pc .live { display:inline-block; width:7px; height:7px; border-radius:50%; background:#3ddc84; margin-left:6px; vertical-align:2px; box-shadow:0 0 6px #3ddc84; }
+  .more { margin-top:34px; }
+  .card3 { justify-self:center; width:min(100%,560px); background:var(--card); border:1px solid var(--line); border-radius:16px; padding:20px 20px 26px; transform:rotate(2deg); box-shadow:0 30px 80px rgba(0,0,0,.45); transition:transform .4s; display:block; }
+  .card3:hover { transform:rotate(0) scale(1.01); }
+  .card3 .lb { color:var(--a); font-weight:800; letter-spacing:2px; font-size:13px; margin:0 0 16px; }
+  .card3 .im { aspect-ratio:1.08; border-radius:6px; background:#fff center/cover no-repeat; }
+  .card3 .ft { display:flex; align-items:flex-end; justify-content:space-between; margin-top:22px; }
+  .card3 .nm { font-size:30px; font-weight:800; }
+  .card3 .hd { color:var(--m); font-size:14px; margin-top:6px; }
+  .card3 .ar { color:var(--a); font-size:30px; }
+  /* works */
+  .sec { padding:90px 0 40px; }
+  .sec h2 { font-size:clamp(32px,4vw,44px); margin:24px 0 14px; font-weight:800; }
+  .sec .sh { display:flex; justify-content:space-between; align-items:flex-end; gap:20px; flex-wrap:wrap; }
+  .sec .sh p { color:var(--m); margin:0; font-size:16px; }
+  .all { color:var(--a); font-weight:700; }
+  .chips { display:flex; gap:10px; flex-wrap:wrap; margin:36px 0 32px; }
+  .chips button { font:inherit; font-weight:600; font-size:15px; padding:12px 22px; border-radius:99px; border:1px solid rgba(255,255,255,.16); background:transparent; color:var(--t); cursor:pointer; transition:.2s; }
+  .chips button.on { background:var(--a); color:#2a0a14; border-color:var(--a); font-weight:800; }
+  .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:26px; }
+  .wk { background:color-mix(in srgb,var(--card) 85%,transparent); border:1px solid var(--line); border-radius:14px; overflow:hidden; display:flex; flex-direction:column; animation:up .5s ease both; }
+  @keyframes up { from { opacity:0; transform:translateY(16px); } }
+  .wk .tb { position:relative; aspect-ratio:16/9; overflow:hidden; background:#000; display:block; }
+  .wk .tb .bl { position:absolute; inset:-20px; background:center/cover; filter:blur(14px) brightness(.55); }
+  .wk .tb .fg { position:absolute; inset:0; background:center/contain no-repeat; }
+  .wk .tb .go { position:absolute; right:16px; bottom:16px; width:44px; height:44px; border-radius:50%; background:var(--a); color:#2a0a14; display:grid; place-items:center; font-weight:900; transition:.2s; }
+  .wk:hover .tb .go { transform:scale(1.1) rotate(8deg); }
+  .wk .bd { padding:24px 24px 26px; display:flex; flex-direction:column; flex:1; }
+  .wk .pf { color:var(--m); font-size:13px; }
+  .wk .br { color:var(--a); font-weight:700; font-size:13.5px; margin-top:10px; line-height:1.6; text-transform:uppercase; }
+  .wk h3 { font-size:26px; margin:10px 0 14px; font-weight:800; line-height:1.3; }
+  .wk .ds { color:var(--m); font-size:16px; line-height:1.85; margin:0 0 20px; }
+  .wk .ls { display:flex; flex-wrap:wrap; gap:10px; margin-top:auto; }
+  .wk .ls a { border:1px solid rgba(255,255,255,.16); border-radius:10px; padding:12px 16px; font-weight:700; font-size:15px; transition:.2s; }
+  .wk .ls a:hover { border-color:var(--a); color:var(--a); }
+  .empty { color:var(--m); text-align:center; padding:60px 0; grid-column:1/-1; }
+  /* cta */
+  .cta { border-top:1px solid var(--line); margin-top:70px; padding:80px 0; display:grid; grid-template-columns:1fr 1fr; gap:40px; align-items:center; }
+  .cta h2 { font-size:clamp(40px,5vw,60px); line-height:1.35; margin:20px 0; font-weight:800; white-space:pre-line; }
+  .cta p { color:var(--m); font-size:17px; }
+  .btn-p { display:inline-block; background:var(--a); color:#2a0a14; font-weight:800; font-size:18px; padding:20px 26px; border-radius:12px; box-shadow:0 10px 30px color-mix(in srgb,var(--a) 35%,transparent); transition:.2s; }
+  .btn-p:hover { transform:translateY(-2px); }
+  .cta .nt { color:var(--m); font-size:14px; margin-top:14px; }
+  footer { border-top:1px solid var(--line); }
+  footer .w { display:flex; justify-content:space-between; align-items:center; padding:40px 24px; color:var(--m); font-size:15px; gap:20px; flex-wrap:wrap; }
+  @media (max-width: 960px) { .hero, .cta { grid-template-columns:1fr; } .grid { grid-template-columns:1fr 1fr; } .card3 { order:-1; max-width:420px; } }
+  @media (max-width: 640px) { .grid { grid-template-columns:1fr; } nav .nl { display:none; } .logo { font-size:24px; } .plats { grid-template-columns:1fr 1fr; gap:10px; } .pc .n { font-size:26px; } .hero { padding:40px 0 60px; } }
+</style>
+</head>
+<body>
+<nav><div class="w"><a class="logo" href="#top"><span class="k" id="lk">K</span><span id="lname"></span></a><span class="sp"></span><a class="nl" href="#work">ผลงาน</a><a class="btn-o" id="contact" target="_blank" rel="noopener"></a></div></nav>
+<div class="w" id="top">
+  <section class="hero">
+    <div>
+      <div class="kick" id="kick"></div>
+      <h1 id="name"></h1>
+      <p class="intro" id="intro"></p>
+      <p class="sub" id="sub"></p>
+      <div class="plats" id="plats"></div>
+      <div class="more"><a class="btn-o" href="#work">ดูผลงานของ<span id="nm2"></span> ↓</a></div>
+    </div>
+    <a class="card3" id="card3" target="_blank" rel="noopener"><div class="lb" id="clabel"></div><div class="im" id="cimg"></div><div class="ft"><div><div class="nm" id="cname"></div><div class="hd" id="chandle"></div></div><div class="ar">↗</div></div></a>
+  </section>
+  <section class="sec" id="work">
+    <div class="kick nodot" id="wkick"></div>
+    <div class="sh"><div><h2 id="wtitle"></h2><p id="wsub"></p></div><a class="all" id="wall" target="_blank" rel="noopener"></a></div>
+    <div class="chips" id="chips"></div>
+    <div class="grid" id="grid"></div>
+  </section>
+  <section class="cta" id="contactSec">
+    <div><div class="kick nodot" id="ckick"></div><h2 id="ctitle"></h2><p id="csub"></p></div>
+    <div><a class="btn-p" id="cbtn" target="_blank" rel="noopener"></a><div class="nt" id="cnote"></div></div>
+  </section>
+</div>
+<footer><div class="w"><a class="logo" href="#top" style="font-size:26px"><span class="k" id="lk2">K</span><span id="lname2"></span></a><span id="foot"></span></div></footer>
+<script>window.KD_STATIC = {"work":{"name":"KimiMc","kicker":"MINECRAFT · VTUBER · CREATOR","intro":"สวัสดีครับ ผมคิมิ เป็นคอนเทนต์ครีเอเตอร์\nที่ชอบทำคลิปเกมเป็นส่วนใหญ่ :3","sub":"ขอบคุณสปอนเซอร์ทุกเจ้าที่เอ็นดูผมนะครับ \u003c3","image":"","cardLabel":"KIMI","handle":"@KimiMc1 · Minecraft & VTuber","cardUrl":"https://www.youtube.com/@KimiMc1","contactText":"ติดต่อร่วมงาน","contactUrl":"https://linktr.ee/kiminotoz","accent":"#ff7aa2","bg":"#150b0f","font":"Noto Sans Thai","countFormat":"full","platforms":[{"id":"pf1","type":"youtube","url":"https://www.youtube.com/@KimiMc1","manual":137000,"auto":true},{"id":"pf2","type":"tiktok","url":"https://www.tiktok.com/@axmjax","manual":333000,"auto":true},{"id":"pf3","type":"facebook","url":"https://www.facebook.com/profile.php?id=61588398687516","manual":14000,"auto":true},{"id":"pf4","type":"instagram","url":"https://www.instagram.com/kimi07x/","manual":15000,"auto":true}],"worksKicker":"SELECTED WORK","worksTitle":"ผลงานของคิมิ","worksSub":"คลิปเกมและผลงานร่วมกับแบรนด์ รวมไว้ที่นี่","allText":"ดูทั้งหมดบน YouTube","allUrl":"https://www.youtube.com/@KimiMc1/videos","categories":["คลิปสปอนเซอร์","Minecraft","คลิปสั้น"],"works":[{"id":"w1","title":"LongLenAI x KimiMc","brand":"LONGLEN AI CO., LTD.","platform":"YouTube","category":"คลิปสปอนเซอร์","desc":"จีบคุณอาเรียโต๊ะข้างๆ ? #ลองเล่นเอไอ #longlena #kimiMc #อาเรีย #anime #vtuber","thumb":"","links":[{"url":"https://www.youtube.com/shorts/-R0GDa3Pq7k"},{"url":"https://www.tt.site/t/ZSbGmUt3U/"},{"url":"https://www.instagram.com/reel/DWEEUuwmVxL/"}],"on":true},{"id":"w2","title":"Maplecity X KimiMc","brand":"","platform":"YouTube","category":"คลิปสปอนเซอร์","desc":"ประเทศนัวๆที่คุณควรลอง #gta #fivem #maplecity #kimiMc","thumb":"","links":[{"url":"https://youtube.com/shorts/ZfTrrdcR5g8"},{"url":"https://www.instagram.com/reel/DcaxX4rwhX5/"},{"url":"https://www.tiktok.com/@axmjax/video/7677531978295561492"},{"url":"https://www.facebook.com/share/r/19x5XuNUyE/"}],"on":true},{"id":"w3","title":"Redfinger x KimiMc","brand":"Hunan Weisuan Internet Information Technology Co., Ltd.","platform":"TikTok","category":"คลิปสปอนเซอร์","desc":"ซิกอะไรหบอนหูที่สุด?? #roblox #robloxgaming #Redfinger #GameingTips #RobloxFarming","thumb":"https://kimimc-creator.dewy-leaf-7250.chatgpt.site/media/daae0c31-63f8-467c-8762-54463d99fa6c.png","links":[{"url":"https://www.tiktok.com/@axmjax/video/7690255942994234644"}],"on":true},{"id":"w4","title":"Sword of Justice x KimiMc","brand":"NetEase","platform":"YouTube","category":"คลิปสปอนเซอร์","desc":"หนีไป !! คลิปนี้มันขายตรงงง #swordofjustice #swordofjusticemobile #gameplay #KimiMC #vtuber #mmorpg","thumb":"","links":[{"url":"https://www.youtube.com/shorts/kXZhrgjzz1k"},{"url":"https://www.tiktok.com/@axmjax/video/7566181402442534161"}],"on":true},{"id":"w5","title":"Sword of Justice x KimiMc","brand":"NetEase","platform":"YouTube","category":"คลิปสปอนเซอร์","desc":"เกมหนุ่มหล่อสาวสวย แบบเบิ้มๆ!! #swordofjustice #swordofjusticemobile #mmorpg #mmo #gameplay #game #KimiMC #vtuber","thumb":"","links":[{"url":"https://www.youtube.com/shorts/oS6KjvKS8dI"},{"url":"https://www.tiktok.com/@axmjax/video/7566144004367207696"}],"on":true},{"id":"w6","title":"Sword of Justice x KimiMc","brand":"NetEase","platform":"YouTube","category":"คลิปสปอนเซอร์","desc":"สายแทงค์ร่างสาว #gaming #games #swordofjustice","thumb":"","links":[{"url":"https://www.youtube.com/shorts/0trr2p58hnM"},{"url":"https://www.tiktok.com/@axmjax/video/7634106242557824273"},{"url":"https://www.instagram.com/reel/DXtbPNEjd0f/"},{"url":"https://www.facebook.com/reel/26237600835940274"}],"on":true},{"id":"w7","title":"Sword of Justice x KimiMc","brand":"NetEase","platform":"YouTube","category":"คลิปสปอนเซอร์","desc":"sword of justice KimiMc #swordofjustice #kimiMc","thumb":"","links":[{"url":"https://www.youtube.com/shorts/F0H1TU0D-h8"},{"url":"https://www.tiktok.com/@axmjax/video/7667145477191732487"},{"url":"https://www.facebook.com/reel/1584327366654944"},{"url":"https://www.instagram.com/reel/DbSs0_NRAZK/"}],"on":true},{"id":"w8","title":"WINK x KimiMc","brand":"Meitu Technology","platform":"YouTube","category":"คลิปสปอนเซอร์","desc":"ผีใบสมัครงาน #wink #winkapp @wink_th_official #minecraft","thumb":"","links":[{"url":"https://youtube.com/shorts/PWbe568SnRs"},{"url":"https://www.facebook.com/share/r/19VKDMPo4y/"},{"url":"https://www.tiktok.com/@axmjax/video/7661210132436520199"},{"url":"https://www.instagram.com/reel/DaphAf5BaEB/"}],"on":true},{"id":"w9","title":"WePlay X KimiMc","brand":"WEJOY PTE. LTD.","platform":"YouTube","category":"คลิปสปอนเซอร์","desc":"วีอะไรน่ากลัวที่สุด #WePlay #Game #ปาดสีซ่อนแอบ","thumb":"","links":[{"url":"https://youtube.com/shorts/6WmdBDf51fM"},{"url":"https://www.tiktok.com/@axmjax/video/7678634366829874440"},{"url":"https://www.instagram.com/reel/Dcia61iPQ5m/"}],"on":true},{"id":"w10","title":"WePlay X KimiMc","brand":"WEJOY PTE. LTD.","platform":"YouTube","category":"คลิปสปอนเซอร์","desc":"ส่งด่วนหรือแข่งรถกันแน่ ? #WePlay #ซิ่งส่งด่วน","thumb":"","links":[{"url":"https://youtube.com/shorts/s8FdecG04VA"},{"url":"https://www.tiktok.com/@axmjax/video/7683087383700458768"},{"url":"https://www.instagram.com/reel/DdBUeqlhU5W/"},{"url":"https://www.facebook.com/share/r/1DrAzBjwGw/"}],"on":true},{"id":"w11","title":"WePlay x KimiMc","brand":"WEJOY PTE. LTD.","platform":"YouTube","category":"คลิปสปอนเซอร์","desc":"มันไม่เนียนตรงไหน ??? #ปาดสีซ่อนแอบ #WePlay #kimiMc","thumb":"","links":[{"url":"https://youtube.com/shorts/OXVhPVDPeNw"},{"url":"https://www.instagram.com/reel/Dc0MNx4wnAD/"},{"url":"https://www.facebook.com/share/r/1JKo33bkLT/"},{"url":"https://www.tiktok.com/@axmjax/video/7681195311133428999"}],"on":true},{"id":"w12","title":"YLentertainment x KimiMC","brand":"","platform":"YouTube","category":"คลิปสปอนเซอร์","desc":"สำหรับใครที่กำลังหาแมพสตรีม! #YLentertainment #สังกัดYL #roblox #โรบอก #minecraft #มายคราฟ","thumb":"","links":[{"url":"https://www.youtube.com/shorts/40U3bjbJ2Xg"},{"url":"https://www.instagram.com/p/DWI-xptDRX3/"},{"url":"https://www.tiktok.com/@axmjax/video/7619331238750342421"}],"on":true}],"ctaKicker":"LET’S CREATE TOGETHER","ctaTitle":"สนใจร่วมงาน\nกับคิมิ?","ctaSub":"งานคอนเทนต์เกมและความร่วมมือกับแบรนด์","ctaBtn":"ดูข้อมูลติดต่องาน KimiMc","ctaUrl":"https://linktr.ee/kiminotoz","ctaNote":"เปิดลิ้งก์ของ KimiMc แล้วดูข้อมูลติดต่องานได้ที่นี่ +","footer":"Minecraft · VTuber · Made with fun."},"profile":{"name":"KimiMC","avatar":"../assets/mxj3avxz52f62b.jpg"},"followers":[{"id":"pf1","type":"youtube","url":"https://www.youtube.com/@KimiMc1","label":"","count":137000,"source":"manual","at":0,"error":"หาเลขผู้ติดตามในหน้า YouTube ไม่เจอ","exact":false},{"id":"pf2","type":"tiktok","url":"https://www.tiktok.com/@axmjax","label":"","count":333000,"source":"manual","at":0,"error":"TikTok ไม่ให้ข้อมูล (อาจโดนกันบอท)","exact":false},{"id":"pf3","type":"facebook","url":"https://www.facebook.com/profile.php?id=61588398687516","label":"","count":14000,"source":"manual","at":0,"error":"","exact":false},{"id":"pf4","type":"instagram","url":"https://www.instagram.com/kimi07x/","label":"","count":15000,"source":"manual","at":0,"error":"","exact":false}],"statusApi":"https://api.github.com/repos/arm258/kimimc-donation/contents/links/status.json"};</script>
+<script>
+const $ = id => document.getElementById(id);
+const STATIC = window.KD_STATIC || null;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let W = null, prof = null, fol = [], cat = 'ทั้งหมด';
+const ICON = {
+  youtube:'<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4" fill="currentColor"/><path d="M10 9v6l5-3z" fill="#1f1116"/></svg>',
+  tiktok:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 3h3a4 4 0 0 0 4 4v3a7 7 0 0 1-4-1.3V15a6 6 0 1 1-6-6v3a3 3 0 1 0 3 3z"/></svg>',
+  facebook:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 22v-8h3l.5-3.5H14V8.3c0-1 .3-1.8 1.8-1.8H18V3.4A25 25 0 0 0 15.3 3C12.6 3 11 4.6 11 7.6v2.9H8V14h3v8z"/></svg>',
+  instagram:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>',
+  x:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 3h4.5l4.2 5.8L17.8 3H20l-6.3 7.3L21 21h-4.5l-4.6-6.3L6.3 21H4l6.9-8z"/></svg>',
+  twitch:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 2 3 6v14h5v3h3l3-3h4l4-4V2zm16 13-3 3h-4l-3 3v-3H6V4h14z"/></svg>',
+};
+const PNAME = { youtube:'YouTube', tiktok:'TikTok', facebook:'Facebook', instagram:'Instagram', x:'X', twitch:'Twitch' };
+function linkLabel(u) {
+  const h = (() => { try { return new URL(u).hostname.replace(/^www\.|^m\./, ''); } catch { return ''; } })();
+  if (/youtu/.test(h)) return 'YouTube'; if (/tiktok/.test(h)) return 'TikTok'; if (/instagram/.test(h)) return 'Instagram';
+  if (/facebook|fb\./.test(h)) return 'Facebook'; if (/twitter|x\.com/.test(h)) return 'X'; if (/twitch/.test(h)) return 'Twitch';
+  return h || 'ลิงก์';
+}
+function ytId(u) { const m = String(u || '').match(/(?:youtu\.be\/|shorts\/|v=|embed\/|live\/)([\w-]{11})/); return m ? m[1] : ''; }
+function thumbOf(w) { if (w.thumb) return w.thumb; for (const l of w.links || []) { const id = ytId(l.url); if (id) return `https://i.ytimg.com/vi/${id}/hqdefault.jpg`; } return ''; }
+const fmt = n => {
+  if (!n) return '–';
+  if ((W.countFormat || 'full') === 'short') return n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M' : n >= 1e3 ? (n / 1e3).toFixed(n >= 1e5 ? 0 : 1).replace(/\.0$/, '') + 'K' : String(n);
+  return n.toLocaleString('en-US');
+};
+function render() {
+  const r = document.documentElement.style;
+  r.setProperty('--a', W.accent || '#ff7aa2'); r.setProperty('--bg', W.bg || '#150b0f');
+  r.setProperty('--card', `color-mix(in srgb, ${W.bg || '#150b0f'} 80%, #3a1f29)`);
+  if (window.kdLoadFonts) { kdLoadFonts([W.font || 'Noto Sans Thai']); r.setProperty('--font', `'${W.font || 'Noto Sans Thai'}'`); }
+  const nm = W.name || prof.name || '';
+  document.title = `${nm} — ${(W.kicker || '').split('·').map(s => s.trim()).slice(0, 2).join(' & ') || 'ผลงาน'}`;
+  $('lname').innerHTML = $('lname2').innerHTML = `${esc(nm)}<span class="dot">.</span>`;
+  $('lk').textContent = $('lk2').textContent = (nm[0] || 'K').toUpperCase();
+  $('contact').textContent = (W.contactText || 'ติดต่อร่วมงาน') + ' ↗'; $('contact').href = W.contactUrl || '#contactSec';
+  $('kick').textContent = W.kicker || ''; $('name').textContent = nm; $('nm2').textContent = W.nick || (/คิมิ/.test(W.intro || '') ? 'คิมิ' : nm);
+  $('intro').textContent = W.intro || ''; $('sub').textContent = W.sub || '';
+  $('plats').innerHTML = (W.platforms || []).map(p => { const f = fol.find(x => x.id === p.id) || {}; const n = f.count || Number(p.manual) || 0;
+    return `<a class="pc" href="${esc(p.url)}" target="_blank" rel="noopener"><div class="h">${ICON[p.type] || ICON.youtube}${esc(p.label || PNAME[p.type] || p.type)}</div><div class="n">${fmt(n)}</div><div class="l">ผู้ติดตาม${f.source === 'auto' ? '<span class="live" title="อัปเดตอัตโนมัติ"></span>' : ''}</div><div class="f"><span>ติดตาม</span><span>↗</span></div></a>`; }).join('');
+  $('card3').href = W.cardUrl || '#'; $('clabel').textContent = W.cardLabel || '';
+  $('cimg').style.backgroundImage = `url("${W.image || prof.avatar || '../assets/kimi-180.png'}")`;
+  $('cname').textContent = nm; $('chandle').textContent = W.handle || '';
+  $('wkick').textContent = W.worksKicker || ''; $('wtitle').textContent = W.worksTitle || ''; $('wsub').textContent = W.worksSub || '';
+  $('wall').textContent = W.allText ? W.allText + ' ↗' : ''; $('wall').href = W.allUrl || '#';
+  const cats = ['ทั้งหมด', ...(W.categories || [])];
+  if (!cats.includes(cat)) cat = 'ทั้งหมด';
+  $('chips').innerHTML = cats.map(c => `<button data-c="${esc(c)}" class="${c === cat ? 'on' : ''}">${esc(c)}</button>`).join('');
+  renderGrid();
+  $('ckick').textContent = W.ctaKicker || ''; $('ctitle').textContent = W.ctaTitle || ''; $('csub').textContent = W.ctaSub || '';
+  $('cbtn').textContent = W.ctaBtn || ''; $('cbtn').href = W.ctaUrl || '#'; $('cnote').textContent = W.ctaNote || '';
+  $('foot').textContent = W.footer || '';
+}
+function renderGrid() {
+  const list = (W.works || []).filter(w => w.on !== false && (cat === 'ทั้งหมด' || w.category === cat || (w.cats || []).includes(cat)));
+  $('grid').innerHTML = list.map((w, i) => { const t = thumbOf(w), first = (w.links || [])[0];
+    return `<article class="wk" style="animation-delay:${Math.min(i, 8) * 50}ms"><a class="tb" href="${esc(first ? first.url : '#')}" target="_blank" rel="noopener">${t ? `<div class="bl" style="background-image:url('${esc(t)}')"></div><div class="fg" style="background-image:url('${esc(t)}')"></div>` : ''}<span class="go">↗</span></a>
+      <div class="bd"><div class="pf">${esc(w.platform || (first ? linkLabel(first.url) : ''))}</div><div class="br">${esc(w.brand || w.category || '')}</div><h3>${esc(w.title)}</h3><p class="ds">${esc(w.desc)}</p>
+      <div class="ls">${(w.links || []).filter(l => l.url).map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener">ดูบน ${esc(l.label || linkLabel(l.url))} ↗</a>`).join('')}</div></div></article>`; }).join('') || '<div class="empty">ยังไม่มีผลงานในหมวดนี้</div>';
+}
+$('chips').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; cat = b.dataset.c; document.querySelectorAll('#chips button').forEach(x => x.classList.toggle('on', x === b)); renderGrid(); };
+addEventListener('message', e => { const m = e.data; if (!m || !m.kd || m.type !== 'work-preview') return; W = m.data.work; prof = m.data.profile || prof; if (m.data.followers) fol = m.data.followers; render(); });
+if (STATIC) {
+  W = STATIC.work; prof = STATIC.profile; fol = STATIC.followers || []; render();
+  // ยอดผู้ติดตามล่าสุด (KDonate อัปเดตให้ทุก ~30 นาทีตอนเปิดโปรแกรม)
+  (async () => { try { const j = await (await fetch(STATIC.statusApi, { cache:'no-store' })).json();
+    const st = JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g, '')))));
+    if (st.followers) { fol = fol.map(f => { const n = st.followers.find(x => x.id === f.id); return n ? { ...f, count: n.count } : f; }); render(); } } catch {} })();
+} else {
+  const load = () => fetch('/api/work').then(r => r.json()).then(j => { W = j.work; prof = j.profile; fol = j.followers; render(); if (parent !== window) parent.postMessage({ kd:true, type:'work-ready' }, '*'); });
+  load(); if (parent === window) setInterval(() => fetch('/api/followers').then(r => r.json()).then(j => { fol = j.list; render(); }).catch(() => {}), 60000);
+}
+</script>
+</body>
+</html>
