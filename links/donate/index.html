@@ -213,12 +213,21 @@ function applyDeco(deco, music) {
   $('pdiscL').style.backgroundImage = img ? `url("${img}")` : 'none';
   if (img && music.coverZoom > 100) { $('pdiscL').style.backgroundSize = music.coverZoom + '%'; $('pdiscL').style.backgroundPosition = `${music.coverX ?? 50}% ${music.coverY ?? 50}%`; }
   a.volume = Math.max(0, Math.min(1, music.volume ?? .35));
-  if (pmSrc !== music.src) { pmSrc = music.src; a.src = music.src; if (!new URLSearchParams(location.search).has('edit')) a.play().catch(() => {}); }
+  if (pmSrc !== music.src) { pmSrc = music.src; a.src = music.src; if (!new URLSearchParams(location.search).has('edit')) { if (!window.__pam) window.__pam = kdAutoMusic(a, e => e && e.target.closest && e.target.closest('#pdisc'), document.body); window.__pam.start(); } }
 }
+// ---------- เล่นเพลงเอง: เบราว์เซอร์ห้ามเปิดเสียงก่อนคนดูแตะจอ → เล่นแบบปิดเสียงไปก่อน แล้วเปิดเสียงทันทีที่แตะ/กด/พิมพ์ครั้งแรก ----------
+function kdAutoMusic(a, skip, hintParent) {
+  let hint = null;
+  const showHint = on => { if (!hintParent) return; if (on && !hint) { hint = document.createElement('div'); hint.textContent = '🔊 แตะตรงไหนก็ได้เพื่อเปิดเพลง'; hint.style.cssText = 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;background:rgba(0,0,0,.72);color:#fff;font:600 13px system-ui,sans-serif;padding:8px 16px;border-radius:99px;pointer-events:none;animation:kdHint 1.6s ease-in-out infinite'; const st = document.createElement('style'); st.textContent = '@keyframes kdHint{50%{opacity:.55}}'; document.head.appendChild(st); hintParent.appendChild(hint); } if (!on && hint) { hint.remove(); hint = null; } };
+  const evs = ['pointerdown', 'touchend', 'click', 'keydown'];
+  const unlock = e => { if (skip(e)) return; a.muted = false; a.play().then(() => { if (!a.muted) { evs.forEach(n => removeEventListener(n, unlock, true)); showHint(false); } }).catch(() => {}); };
+  const start = () => { a.muted = false; return a.play().then(() => showHint(false)).catch(() => { a.muted = true; a.play().catch(() => {}); showHint(true); evs.forEach(n => addEventListener(n, unlock, true)); }); };
+  return { start, stop: () => { showHint(false); evs.forEach(n => removeEventListener(n, unlock, true)); } };
+}
+
 (() => { const a = document.getElementById('paud'), el = document.getElementById('pdisc');
-  const ui = () => el.classList.toggle('play', !a.paused); a.onplay = a.onpause = ui;
-  el.onclick = () => { if (a.paused) a.play().catch(() => {}); else a.pause(); };
-  addEventListener('pointerdown', e => { if (!e.target.closest('#pdisc') && a.paused && pmSrc && !new URLSearchParams(location.search).has('edit')) a.play().catch(() => {}); }, { once: true }); })();
+  const ui = () => el.classList.toggle('play', !a.paused && !a.muted); a.onplay = a.onpause = a.onvolumechange = ui;
+  el.onclick = () => { if (a.paused || a.muted) { a.muted = false; a.play().catch(() => {}); } else a.pause(); window.__pam && window.__pam.stop(); }; })();
 function applyDonate(d) {
   $('presets').innerHTML = (d.presets || []).map(v => `<button type="button" data-v="${v}">${v}</button>`).join('');
   $('msg').maxLength = d.maxMessage || 255;
