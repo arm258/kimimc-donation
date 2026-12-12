@@ -38,7 +38,7 @@
   .s-pill { background:var(--btn); border-radius:99px !important; box-shadow:0 4px 16px rgba(0,0,0,.08); }
   .donate { background:linear-gradient(90deg,var(--shadow),color-mix(in srgb,var(--shadow) 60%,#ff9a5a)); color:#fff !important; font-weight:700; font-size:17px; box-shadow:0 8px 24px color-mix(in srgb,var(--shadow) 45%,transparent); border:0 !important; overflow:hidden; }
   .donate.off { filter:grayscale(.85); opacity:.8; }
-  .donate::after { content:''; position:absolute; inset:0; background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.45) 50%,transparent 60%); background-size:250% 100%; animation:shine 2.6s ease-in-out infinite; border-radius:inherit; }
+
   @keyframes shine { from { background-position:150% 0; } to { background-position:-60% 0; } }
   @keyframes in { from { opacity:0; transform:translateY(14px); } }
   .foot { text-align:center; margin-top:34px; font-size:12px; opacity:.6; position:relative; z-index:4; }
@@ -75,6 +75,15 @@
   .disc.play .hint { opacity:0; }
   body.edit .disc { outline:1px dashed rgba(0,0,0,.35); outline-offset:4px; }
   body.edit .disc.sel { outline:2px solid #4fd1ff; }
+  .lk.ns::after { display:none !important; }
+  .lk.sh::after { content:''; position:absolute; inset:0; background:linear-gradient(105deg,transparent 40%,var(--shc,rgba(255,255,255,.45)) 50%,transparent 60%); background-size:250% 100%; animation:shine var(--sp,2.6s) ease-in-out infinite; border-radius:inherit; pointer-events:none; }
+  .lk.a-pulse { animation:in .5s ease both, bpulse 1.6s ease-in-out .6s infinite; } @keyframes bpulse { 50% { transform:scale(1.035); } }
+  .lk.a-bounce { animation:in .5s ease both, bbounce 1.8s ease-in-out .6s infinite; } @keyframes bbounce { 0%,60%,100% { transform:translateY(0); } 30% { transform:translateY(-6px); } }
+  .lk.a-wiggle { animation:in .5s ease both, bwig 2.4s ease-in-out .6s infinite; } @keyframes bwig { 0%,80%,100% { transform:rotate(0); } 85% { transform:rotate(-2deg); } 90% { transform:rotate(2deg); } 95% { transform:rotate(-1deg); } }
+  .lk.a-float { animation:in .5s ease both, bfloat 3s ease-in-out .6s infinite; } @keyframes bfloat { 50% { transform:translateY(-4px); } }
+  .lk.a-glow { animation:in .5s ease both, bglow 2s ease-in-out .6s infinite; } @keyframes bglow { 50% { box-shadow:0 0 26px var(--gl,#ff4d6d), 0 0 6px var(--gl,#ff4d6d); } }
+  .lk .th.circle { border-radius:50%; } .lk .th.square { border-radius:6px; }
+  .lk .th.big { width:52px; height:52px; left:5px; }
   .work-btn { background:linear-gradient(90deg,#1a0c12,#3a1424) !important; color:#ffd1dd !important; border:0 !important; font-weight:700; }
   @keyframes spin { to { transform:rotate(360deg); } }
   .toast { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:#222; color:#fff; padding:10px 18px; border-radius:99px; font-size:14px; opacity:0; transition:.25s; z-index:20; }
@@ -136,12 +145,31 @@ function apply() {
   $('fol').innerHTML = ft ? `<span class="fol">👥 ${esc(ft)}</span>` : '';
   const st = 's-' + (lp.btnStyle || 'soft');
   let h = '';
-  if (lp.showDonate) h += `<a class="lk ${st} donate" href="${STATIC ? 'donate/' : '/'}" data-id="donate">${esc((lp.donateText || '💖 โดเนท').replace('{name}', prof.name))}</a>`;
-  if (lp.showWork) h += `<a class="lk ${st} work-btn" href="${STATIC ? 'work/' : '/work'}" data-id="work">${esc(lp.workText || '🎬 ผลงาน')}</a>`;
-  h += lp.links.filter(l => l.on !== false && (l.title || l.url)).map((l, i) => `<a class="lk ${st}" href="${esc(l.url || '#')}" target="_blank" rel="noopener" data-id="${esc(l.id)}" style="animation-delay:${(i + 1) * 60}ms">${l.thumb ? `<span class="th" style="background-image:url('${esc(l.thumb)}')"></span>` : ''}${esc(l.title || l.url)}<span class="dots">⋮</span></a>`).join('');
+  if (lp.showDonate) h += btnHtml({ cls: 'donate', href: STATIC ? 'donate/' : '/', id: 'donate', text: (lp.donateText || '💖 โดเนท').replace('{name}', prof.name), thumb: lp.donateThumb, style: lp.donateStyle, ext: false }, st, 0);
+  if (lp.showWork) h += btnHtml({ cls: 'work-btn', href: STATIC ? 'work/' : '/work', id: 'work', text: lp.workText || '🎬 ผลงาน', thumb: lp.workThumb, style: lp.workStyle, ext: false }, st, 1);
+  h += lp.links.filter(l => l.on !== false && (l.title || l.url)).map((l, i) => btnHtml({ cls: '', href: l.url || '#', id: l.id, text: l.title || l.url, thumb: l.thumb, style: l.style, ext: true, dots: true }, st, i + 2)).join('');
   $('links').innerHTML = h;
   renderStk(); renderDisc();
 }
+function btnHtml(b, st, i) {
+  const s = b.style || {}, cls = ['lk', st, b.cls];
+  let css = `animation-delay:${i * 60}ms;`;
+  if (s.custom) {
+    css += `background:${(d1 => s.grad ? `linear-gradient(${s.angle ?? 90}deg,${s.bg1 || d1},${s.bg2 || (b.cls === 'donate' ? '#ff9a5a' : '#ff7aa2')})` : (s.bg1 || d1))(b.cls === 'donate' ? '#e21c3b' : b.cls === 'work-btn' ? '#1a0c12' : 'var(--btn)')} !important;color:${s.text || (b.cls === 'donate' ? '#ffffff' : b.cls === 'work-btn' ? '#ffd1dd' : 'var(--btnText)')} !important;`;
+    if (s.border) css += `border:${s.borderW || 2.5}px solid ${s.borderColor || '#000'} !important;`; else css += 'border:0 !important;';
+  }
+  if (s.glow) css += `box-shadow:0 0 ${s.glowSize || 18}px ${s.glowColor || '#ff4d6d'};--gl:${s.glowColor || '#ff4d6d'};`;
+  if (s.radius != null && s.radius !== '') css += `border-radius:${s.radius}px !important;`;
+  if (s.size) css += `font-size:${s.size}px;`;
+  if (s.bold) css += 'font-weight:700;';
+  // วิ้ง: ค่าเริ่มต้นคือ ปุ่มโดเนทวิ้ง ปุ่มอื่นไม่วิ้ง
+  const shine = s.shine || (b.cls === 'donate' ? 'normal' : 'none');
+  if (shine === 'none') cls.push('ns'); else { cls.push('sh'); css += `--sp:${{ slow: '4.5s', normal: '2.6s', fast: '1.3s' }[shine] || '2.6s'};--shc:${s.shineColor ? hexA(s.shineColor, .55) : 'rgba(255,255,255,.45)'};`; }
+  if (s.anim && s.anim !== 'none') cls.push('a-' + s.anim);
+  const shape = lp.thumbShape || 'rounded';
+  return `<a class="${cls.join(' ')}" href="${esc(b.href)}" ${b.ext ? 'target="_blank" rel="noopener"' : ''} data-id="${esc(b.id)}" style="${css}">${b.thumb ? `<span class="th ${shape} ${lp.thumbBig ? 'big' : ''}" style="background-image:url('${esc(b.thumb)}')"></span>` : ''}${esc(b.text)}${b.dots ? '<span class="dots">⋮</span>' : ''}</a>`;
+}
+function hexA(hex, a) { const h = (hex || '#fff').replace('#', ''); const n = parseInt(h.length === 3 ? h.replace(/./g, '$&$&') : h, 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; }
 function renderStk() {
   const host = $('stk'), sc = $('wrap').clientWidth / BASE;
   host.innerHTML = stickers.map(s => `<div class="stk ${s.layer === 'back' ? 'back' : 'front'} ${s.anim ? 'anim-' + s.anim : ''} ${sel === s.id ? 'sel' : ''}" data-id="${s.id}" style="left:${s.x * sc}px;top:${s.y * sc}px;width:${s.w * sc}px;transform:rotate(${s.rot || 0}deg) scaleX(${s.flip ? -1 : 1});opacity:${s.opacity ?? 1}"><img src="${esc(s.src)}" alt=""><i class="hdl rs"></i><i class="hdl rt"></i></div>`).join('');
