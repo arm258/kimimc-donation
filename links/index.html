@@ -372,23 +372,31 @@ if (STATIC) {
   function whoosh() {
     try {
       actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume();
-      const t = actx.currentTime, out = actx.createGain(); out.gain.value = .55; out.connect(actx.destination);
-      // ลมดูด (noise กวาดความถี่ขึ้น)
-      const len = 1.3, buf = actx.createBuffer(2, actx.sampleRate * len, actx.sampleRate);
-      for (let ch = 0; ch < 2; ch++) { const d = buf.getChannelData(ch); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
-      const n = actx.createBufferSource(); n.buffer = buf;
-      const bp = actx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.4; bp.frequency.setValueAtTime(180, t); bp.frequency.exponentialRampToValueAtTime(5200, t + .85);
-      const ng = actx.createGain(); ng.gain.setValueAtTime(.0001, t); ng.gain.exponentialRampToValueAtTime(.9, t + .7); ng.gain.exponentialRampToValueAtTime(.0001, t + 1.15);
-      n.connect(bp).connect(ng).connect(out); n.start(t); n.stop(t + len);
-      // เสียงไซเรนพุ่ง (โทนต่ำ→สูง)
-      const o = actx.createOscillator(), og = actx.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(70, t); o.frequency.exponentialRampToValueAtTime(900, t + .8);
-      const lp = actx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(400, t); lp.frequency.exponentialRampToValueAtTime(3000, t + .8);
-      og.gain.setValueAtTime(.0001, t); og.gain.exponentialRampToValueAtTime(.18, t + .6); og.gain.exponentialRampToValueAtTime(.0001, t + .9);
-      o.connect(lp).connect(og).connect(out); o.start(t); o.stop(t + 1);
-      // บูมตอนทะลุ
-      const k = actx.createOscillator(), kg = actx.createGain(); k.type = 'sine'; k.frequency.setValueAtTime(120, t + .78); k.frequency.exponentialRampToValueAtTime(32, t + 1.25);
-      kg.gain.setValueAtTime(.0001, t + .76); kg.gain.exponentialRampToValueAtTime(1, t + .8); kg.gain.exponentialRampToValueAtTime(.0001, t + 1.3);
-      k.connect(kg).connect(out); k.start(t + .76); k.stop(t + 1.35);
+      const t = actx.currentTime, sr = actx.sampleRate, out = actx.createGain(); out.gain.value = .6; out.connect(actx.destination);
+      const noise = len => { const b = actx.createBuffer(2, sr * len, sr); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } const n = actx.createBufferSource(); n.buffer = b; return n; };
+      const env = (g, pts) => { g.gain.setValueAtTime(.0001, pts[0][0]); for (const [tt, v] of pts.slice(1)) g.gain.exponentialRampToValueAtTime(Math.max(.0001, v), tt); };
+      // 1) กริ๊ง! (กระดิ่ง)
+      for (const [f, a, d] of [[1568, .35, .9], [2349, .18, .7], [3951, .1, .45], [4699, .06, .35]]) {
+        const o = actx.createOscillator(), g = actx.createGain(); o.type = 'sine'; o.frequency.value = f;
+        env(g, [[t, 0], [t + .006, a], [t + d, .0001]]); o.connect(g).connect(out); o.start(t); o.stop(t + d + .05);
+      }
+      // 2) วืด (ลมกวาดขึ้นเร็ว ๆ)
+      const t2 = t + .1, n1 = noise(.5), bp = actx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 2.2;
+      bp.frequency.setValueAtTime(500, t2); bp.frequency.exponentialRampToValueAtTime(6000, t2 + .32);
+      const g1 = actx.createGain(); env(g1, [[t2, 0], [t2 + .18, .7], [t2 + .4, .0001]]); n1.connect(bp).connect(g1).connect(out); n1.start(t2); n1.stop(t2 + .5);
+      // 3) ฟืดดด (ไอพ่นยานบูสต์: เสียงคำราม + โทนพุ่งขึ้น)
+      const t3 = t + .32, n2 = noise(.9), lp = actx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 3;
+      lp.frequency.setValueAtTime(250, t3); lp.frequency.exponentialRampToValueAtTime(2600, t3 + .55);
+      const g2 = actx.createGain(); env(g2, [[t3, 0], [t3 + .08, .9], [t3 + .45, 1], [t3 + .75, .0001]]); n2.connect(lp).connect(g2).connect(out); n2.start(t3); n2.stop(t3 + .9);
+      const o = actx.createOscillator(), og = actx.createGain(), ol = actx.createBiquadFilter(); o.type = 'sawtooth'; ol.type = 'lowpass'; ol.frequency.value = 1800;
+      o.frequency.setValueAtTime(90, t3); o.frequency.exponentialRampToValueAtTime(1100, t3 + .5);
+      env(og, [[t3, 0], [t3 + .1, .16], [t3 + .45, .2], [t3 + .6, .0001]]); o.connect(ol).connect(og).connect(out); o.start(t3); o.stop(t3 + .65);
+      // 4) ปึ๊บ! (บูมตอนทะลุ)
+      const t4 = t + .86, k = actx.createOscillator(), kg = actx.createGain(); k.type = 'sine';
+      k.frequency.setValueAtTime(150, t4); k.frequency.exponentialRampToValueAtTime(38, t4 + .35);
+      env(kg, [[t4, 0], [t4 + .008, 1], [t4 + .45, .0001]]); k.connect(kg).connect(out); k.start(t4); k.stop(t4 + .5);
+      const n3 = noise(.15), hp = actx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 1500; const g3 = actx.createGain();
+      env(g3, [[t4, 0], [t4 + .004, .5], [t4 + .12, .0001]]); n3.connect(hp).connect(g3).connect(out); n3.start(t4); n3.stop(t4 + .15);
     } catch {}
   }
   function runWarp(x, y, pal, done) {
@@ -396,7 +404,7 @@ if (STATIC) {
     cv.width = W * dpr; cv.height = H * dpr; const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
     const R = Math.hypot(Math.max(x, W - x), Math.max(y, H - y)), N = Math.round(Math.min(520, 260 * (W * H) / (420 * 860)) + 140);
     const P = Array.from({ length: N }, () => ({ a: Math.random() * 6.283, d: Math.random() * R * .9, v: .4 + Math.random(), c: pal[(Math.random() * pal.length) | 0], w: .6 + Math.random() * 2.2 }));
-    const rgb = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`, T = 1150, t0 = performance.now(); let last = t0;
+    const rgb = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`, T = 1300, t0 = performance.now(); let last = t0;
     const brightest = pal.slice().sort((p, q) => (q[0] + q[1] + q[2]) - (p[0] + p[1] + p[2]))[0];
     w.classList.add('on');
     (function fr(now) {
@@ -443,7 +451,7 @@ if (STATIC) {
     document.body.classList.add('warping');
     // วิดีโอพื้นหลังพุ่งเข้าหาจุดที่กด
     const zo = { transformOrigin: `${x}px ${y}px` };
-    for (const el of [$('bgv'), $('bgov')]) if (el && el.style.display !== 'none') { Object.assign(el.style, zo); el.animate([{ transform: 'scale(1)', filter: 'saturate(1) brightness(1) blur(0)' }, { transform: 'scale(1.25)', filter: 'saturate(1.4) brightness(1.2) blur(0)', offset: .35 }, { transform: 'scale(4)', filter: 'saturate(2) brightness(2.2) blur(8px)' }], { duration: 1150, easing: 'cubic-bezier(.6,0,.9,.5)', fill: 'forwards' }); }
+    for (const el of [$('bgv'), $('bgov')]) if (el && el.style.display !== 'none') { Object.assign(el.style, zo); el.animate([{ transform: 'scale(1)', filter: 'saturate(1) brightness(1) blur(0)' }, { transform: 'scale(1.25)', filter: 'saturate(1.4) brightness(1.2) blur(0)', offset: .35 }, { transform: 'scale(4)', filter: 'saturate(2) brightness(2.2) blur(8px)' }], { duration: 1300, easing: 'cubic-bezier(.6,0,.9,.5)', fill: 'forwards' }); }
     const url = a.href;
     runWarp(x, y, pal, () => { if (EDIT) setTimeout(resetWarp, 350); else location.href = url; });
     setTimeout(() => { going = false; }, 4000);
