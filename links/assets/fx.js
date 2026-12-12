@@ -1,13 +1,13 @@
-// เอฟเฟกต์พื้นหลังหน้าลิงก์: ดวงดาว · กาแล็กซี · หิ่งห้อย · ไฟลุก · ซากุระ · หิมะ · หัวใจ · ฟองสบู่
+// เอฟเฟกต์พื้นหลังหน้าลิงก์: เส้นความเร็ว · ดวงดาว · กาแล็กซี · หิ่งห้อย · ไฟลุก · ซากุระ · หิมะ · หัวใจ · ฟองสบู่
 (function () {
   let cv, ctx, W = 0, H = 0, dpr = 1, raf = 0, parts = [], opt = {}, t0 = 0, neb = null, shoot = [];
   const R = (a, b) => a + Math.random() * (b - a);
   const hexRgb = h => { const n = parseInt(String(h || '#ffffff').replace('#', '').padEnd(6, '0').slice(0, 6), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
   const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
-  const DEF = { stars: '#ffffff', galaxy: '#c4a6ff', fireflies: '#e8ff7a', embers: '#ff7a1a', sakura: '#ffb7d0', snow: '#ffffff', hearts: '#ff4d7a', bubbles: '#bfe9ff' };
+  const DEF = { stars: '#ffffff', galaxy: '#c4a6ff', fireflies: '#e8ff7a', embers: '#ff7a1a', sakura: '#ffb7d0', snow: '#ffffff', hearts: '#ff4d7a', bubbles: '#bfe9ff', speed: '#ffffff' };
 
   function size() { dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); neb = null; }
-  function count() { const base = { stars: 160, galaxy: 260, fireflies: 34, embers: 90, sakura: 34, snow: 110, hearts: 22, bubbles: 26 }[opt.type] || 60; return Math.round(base * (opt.amount || 1) * Math.min(1.6, (W * H) / (420 * 860))); }
+  function count() { const base = { stars: 160, galaxy: 260, fireflies: 34, embers: 90, sakura: 34, snow: 110, hearts: 22, bubbles: 26, speed: 110 }[opt.type] || 60; return Math.round(base * (opt.amount || 1) * Math.min(1.6, (W * H) / (420 * 860))); }
   function make(init) {
     const ty = opt.type, p = { x: R(0, W), y: init ? R(0, H) : H + 20, s: R(0.5, 1) };
     if (ty === 'stars') Object.assign(p, { y: R(0, H), r: R(0.4, 1.8), ph: R(0, 6.28), tw: R(0.6, 2.2) });
@@ -18,6 +18,7 @@
     if (ty === 'snow') Object.assign(p, { y: init ? R(0, H) : -10, vy: R(0.3, 1.3), r: R(1, 3.6), ph: R(0, 6.28) });
     if (ty === 'hearts') Object.assign(p, { y: init ? R(0, H) : H + 30, vy: R(0.4, 1.1), r: R(6, 14), ph: R(0, 6.28) });
     if (ty === 'bubbles') Object.assign(p, { y: init ? R(0, H) : H + 30, vy: R(0.3, 1), r: R(5, 22), ph: R(0, 6.28) });
+    if (ty === 'speed') { const D = Math.hypot(W, H) / 2; Object.assign(p, { a: R(0, 6.28), d: init ? R(D * 0.15, D) : R(D * 0.12, D * 0.35), L: R(D * 0.25, D * 0.8), w: R(1, 5.5), v: R(6, 16), al: R(0.35, 1) }); }
     return p;
   }
   function nebula(c) {
@@ -34,6 +35,18 @@
     if (ty === 'galaxy') { if (!neb) nebula(c); ctx.save(); ctx.globalAlpha = op * (0.85 + 0.15 * Math.sin(t * 0.3)); ctx.drawImage(neb, 0, 0); ctx.restore(); ctx.globalAlpha = op; }
     if (ty === 'embers') { const g = ctx.createLinearGradient(0, H, 0, H * 0.55); g.addColorStop(0, rgba(c, 0.35 + 0.08 * Math.sin(t * 5))); g.addColorStop(1, rgba(c, 0)); ctx.fillStyle = g; ctx.fillRect(0, H * 0.55, W, H * 0.45); }
     const cx = W / 2, cy = H * 0.42;
+    if (ty === 'speed') {
+      const sx = W / 2, sy = H / 2, D = Math.hypot(W, H) / 2;
+      const g = ctx.createRadialGradient(sx, sy, D * 0.35, sx, sy, D * 1.05); g.addColorStop(0, rgba(c, 0)); g.addColorStop(1, rgba(c, 0.10)); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      for (let i = 0; i < parts.length; i++) {
+        const p = parts[i]; p.d += p.v * sp * (0.6 + p.d / D); if (p.d > D * 1.15) { parts[i] = make(false); continue; }
+        const fade = Math.min(1, (p.d - D * 0.1) / (D * 0.25)), a = p.al * fade * (0.75 + 0.25 * Math.random());
+        const ca = Math.cos(p.a), sa = Math.sin(p.a), nx = -sa, ny = ca, d1 = p.d, d2 = p.d + p.L, w2 = p.w * (1 + p.d / D);
+        const gr = ctx.createLinearGradient(sx + ca * d1, sy + sa * d1, sx + ca * d2, sy + sa * d2); gr.addColorStop(0, rgba(c, 0)); gr.addColorStop(0.35, rgba(c, a)); gr.addColorStop(1, rgba(c, a * 0.9));
+        ctx.fillStyle = gr; ctx.beginPath(); ctx.moveTo(sx + ca * d1, sy + sa * d1); ctx.lineTo(sx + ca * d2 + nx * w2, sy + sa * d2 + ny * w2); ctx.lineTo(sx + ca * d2 - nx * w2, sy + sa * d2 - ny * w2); ctx.closePath(); ctx.fill();
+      }
+      ctx.globalAlpha = 1; return;
+    }
     for (let i = 0; i < parts.length; i++) {
       const p = parts[i];
       if (ty === 'stars') { const a = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * p.tw * sp + p.ph)); ctx.fillStyle = rgba(c, a); ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.28); ctx.fill(); if (p.r > 1.5) { ctx.fillStyle = rgba(c, a * 0.25); ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 3, 0, 6.28); ctx.fill(); } }
