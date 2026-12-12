@@ -213,7 +213,7 @@ function applyDeco(deco, music) {
   $('pdiscL').style.backgroundImage = img ? `url("${img}")` : 'none';
   if (img && music.coverZoom > 100) { $('pdiscL').style.backgroundSize = music.coverZoom + '%'; $('pdiscL').style.backgroundPosition = `${music.coverX ?? 50}% ${music.coverY ?? 50}%`; }
   a.volume = Math.max(0, Math.min(1, music.volume ?? .35));
-  if (pmSrc !== music.src) { pmSrc = music.src; a.src = music.src; if (!new URLSearchParams(location.search).has('edit')) { if (!window.__pam) window.__pam = kdAutoMusic(a, e => e && e.target.closest && e.target.closest('#pdisc'), document.body); window.__pam.start(); } }
+  if (pmSrc !== music.src) { pmSrc = music.src; a.src = music.src; if (!new URLSearchParams(location.search).has('edit') && music.autoplay !== false) { if (!window.__pam) window.__pam = kdAutoMusic(a, e => e && e.target.closest && e.target.closest('#pdisc'), document.body); window.__pam.start(); } }
 }
 // ---------- เล่นเพลงเอง: เบราว์เซอร์ห้ามเปิดเสียงก่อนคนดูแตะจอ → เล่นแบบปิดเสียงไปก่อน แล้วเปิดเสียงทันทีที่แตะ/กด/พิมพ์ครั้งแรก ----------
 function kdAutoMusic(a, skip, hintParent) {
