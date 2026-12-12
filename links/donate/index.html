@@ -93,6 +93,7 @@
 </style>
 </head>
 <body>
+<video id="bgv" muted loop playsinline autoplay preload="auto" style="position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;display:none;pointer-events:none"></video><video id="bgov" muted loop playsinline autoplay preload="auto" style="position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;display:none;pointer-events:none;mix-blend-mode:screen"></video><div id="bgdim" style="position:fixed;inset:0;z-index:-2;pointer-events:none;display:none"></div>
 <canvas id="fx" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;display:none"></canvas>
 <div id="pdisc" hidden title="เพลง (กดเพื่อเล่น/หยุด)" style="position:fixed;left:16px;bottom:16px;width:62px;height:62px;z-index:50;cursor:pointer"><div class="pv"></div><div class="pl" id="pdiscL"></div><div class="ph">▶</div></div>
 <audio id="paud" loop preload="auto"></audio>
@@ -194,6 +195,13 @@ function applyProfile(p) {
 let pmSrc = '';
 function applyDeco(deco, music) {
   const d = deco || {};
+  { const o = $('bgov'); let src = d.bgOverlay || ''; if (!src) o.style.display = 'none'; else { if (window.KD_STATIC && src.startsWith('/assets/')) src = '..' + src; if (o.getAttribute('src') !== src) { o.src = src; o.play().catch(() => {}); } o.style.display = 'block'; o.style.opacity = d.bgOverlayOpacity ?? .9; } }
+  { const v = $('bgv'), dm = $('bgdim'); let src = d.bgVideo || '';
+    if (!src) { v.style.display = dm.style.display = 'none'; }
+    else { if (window.KD_STATIC && src.startsWith('/assets/')) src = '..' + src;
+      if (v.getAttribute('src') !== src) { v.src = src; v.play().catch(() => {}); }
+      v.style.display = dm.style.display = 'block'; v.style.filter = d.bgVideoBlur ? `blur(${d.bgVideoBlur}px)` : ''; dm.style.background = `rgba(0,0,0,${d.bgVideoDim ?? .35})`;
+    } }
   if (window.kdFx) kdFx({ type: d.fx || 'none', color: d.fxColorOn ? d.fxColor : '', amount: d.fxAmount ?? 1, speed: d.fxSpeed ?? 1, opacity: d.fxOpacity ?? .9, front: !!d.fxFront, z: -1, zFront: 40 });
   const el = $('pdisc'), a = $('paud');
   if (!music || !music.src) { el.hidden = true; a.pause(); return; }
