@@ -173,13 +173,25 @@ function apply() {
     $('fol').innerHTML = ft ? `<span class="fol" style="${css}">${ic}${esc(ft)}</span>` : ''; }
   const st = 's-' + (lp.btnStyle || 'soft');
   let h = '';
-  if (lp.showDonate) h += btnHtml({ cls: 'donate', href: STATIC ? 'donate/' : '/', id: 'donate', text: (lp.donateText || '💖 โดเนท').replace('{name}', prof.name), thumb: lp.donateThumb, style: lp.donateStyle, ext: false }, st, 0);
-  if (lp.showWork) h += btnHtml({ cls: 'work-btn', href: STATIC ? 'work/' : '/work', id: 'work', text: lp.workText || '🎬 ผลงาน', thumb: lp.workThumb, style: lp.workStyle, ext: false }, st, 1);
-  h += lp.links.filter(l => l.on !== false && (l.title || l.url)).map((l, i) => btnHtml({ cls: '', href: l.url || '#', id: l.id, text: l.title || l.url, thumb: l.thumb, style: l.style, ext: true, dots: true }, st, i + 2)).join('');
+  let bi = 0;
+  for (const it of kdMerged(lp)) {
+    if (it === 'donate') { if (lp.showDonate) h += btnHtml({ cls: 'donate', href: STATIC ? 'donate/' : '/', id: 'donate', text: (lp.donateText || '💖 โดเนท').replace('{name}', prof.name), thumb: lp.donateThumb, style: lp.donateStyle, ext: false }, st, bi++); }
+    else if (it === 'work') { if (lp.showWork) h += btnHtml({ cls: 'work-btn', href: STATIC ? 'work/' : '/work', id: 'work', text: lp.workText || '🎬 ผลงาน', thumb: lp.workThumb, style: lp.workStyle, ext: false }, st, bi++); }
+    else { const l = lp.links[it]; if (l.on !== false && (l.title || l.url)) h += btnHtml({ cls: '', href: l.url || '#', id: l.id, text: l.title || l.url, thumb: l.thumb, style: l.style, ext: true, dots: true }, st, bi++); }
+  }
   $('links').innerHTML = h;
   renderStk(); renderDisc();
   applyBgVideo(lp.bgVideo, lp.bgVideoDim, lp.bgVideoBlur); applyOverlay(lp.bgOverlay, lp.bgOverlayOpacity);
   if (window.kdFx) kdFx({ type: lp.fx || 'none', color: lp.fxColorOn ? lp.fxColor : '', amount: lp.fxAmount ?? 1, speed: lp.fxSpeed ?? 1, opacity: lp.fxOpacity ?? .9, front: !!lp.fxFront });
+}
+
+// ลำดับปุ่มโดเนท/ผลงาน แทรกระหว่างลิงก์ (donateAt/workAt = จำนวนลิงก์ที่อยู่ก่อนหน้า)
+function kdMerged(lp) {
+  const n = lp.links.length, cl = v => Math.max(0, Math.min(n, Number(v) || 0));
+  const sp = [['donate', cl(lp.donateAt)], ['work', cl(lp.workAt)]]; if (lp.workFirst) sp.reverse();
+  const out = [];
+  for (let i = 0; i <= n; i++) { for (const [k, p] of sp) if (p === i) out.push(k); if (i < n) out.push(i); }
+  return out;
 }
 function btnHtml(b, st, i) {
   const s = b.style || {}, cls = ['lk', st, b.cls];
