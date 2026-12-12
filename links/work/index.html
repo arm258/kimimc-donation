@@ -184,11 +184,23 @@ function renderGrid() {
 }
 $('chips').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; cat = b.dataset.c; document.querySelectorAll('#chips button').forEach(x => x.classList.toggle('on', x === b)); renderGrid(); };
 addEventListener('message', e => { const m = e.data; if (!m || !m.kd || m.type !== 'work-preview') return; W = m.data.work; prof = m.data.profile || prof; if (m.data.followers) fol = m.data.followers; render(); });
+// อ่านสถานะ (ลิงก์โปรแกรม + ยอดผู้ติดตาม) · ลองจากหน้าเว็บเดียวกันก่อน แล้วค่อย raw · GitHub API ใช้เป็นตัวสุดท้ายนาน ๆ ครั้ง
+// (GitHub API จำกัด 60 ครั้ง/ชม. ต่อ IP — เน็ตมือถือหลายคนใช้ IP เดียวกัน เลยโดนบล็อกบ่อย)
+let kdApiAt = 0;
+async function kdStatusAll(rel, force) {
+  const t = Date.now(), api = STATIC.statusApi || '';
+  const m = api.match(/repos\/([^/]+)\/([^/]+)\/contents\/(.+)$/);
+  const get = async (u, b64) => { try { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) return null; const j = await r.json(); return b64 ? JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g, ''))))) : j; } catch { return null; } };
+  const srcs = [get(new URL(rel + '?t=' + t, location.href).href, 0)];
+  if (m) srcs.push(get(`https://raw.githubusercontent.com/${m[1]}/${m[2]}/main/${m[3]}?t=${t}`, 0));
+  let out = (await Promise.all(srcs)).filter(Boolean);
+  if (api && (force || !out.length || out.every(s => !s.online)) && t - kdApiAt > (force ? 20000 : 60000)) { kdApiAt = t; const a = await get(api + (api.includes('?') ? '&' : '?') + 'ref=main&t=' + t, 1); if (a) out.push(a); }
+  return out.sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
+}
 if (STATIC) {
   W = STATIC.work; prof = STATIC.profile; fol = STATIC.followers || []; render();
   // ยอดผู้ติดตามล่าสุด (KDonate อัปเดตให้ทุก ~30 นาทีตอนเปิดโปรแกรม)
-  (async () => { try { const j = await (await fetch(STATIC.statusApi, { cache:'no-store' })).json();
-    const st = JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g, '')))));
+  (async () => { try { const st = (await kdStatusAll('../status.json'))[0]; if (!st) return;
     if (st.followers) { fol = fol.map(f => { const n = st.followers.find(x => x.id === f.id); return n ? { ...f, count: n.count } : f; }); render(); } } catch {} })();
 } else {
   const load = () => fetch('/api/work').then(r => r.json()).then(j => { W = j.work; prof = j.profile; fol = j.followers; render(); if (parent !== window) parent.postMessage({ kd:true, type:'work-ready' }, '*'); });
