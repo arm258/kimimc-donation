@@ -298,6 +298,21 @@ $('amount').addEventListener('input', () => { $('amount').value = $('amount').va
 $('msg').addEventListener('input', () => { $('count').textContent = $('msg').value.length + '/' + $('msg').maxLength; });
 try { const n = localStorage.getItem('kd_name'); if (n) { $('dname').value = n; $('remember').checked = true; } } catch {}
 
+// หาที่อยู่ของโปรแกรมที่กำลังเปิดอยู่ (ลิงก์ tunnel เปลี่ยนได้เวลาเน็ตหลุด) · ลองซ้ำจนกว่าจะหมดเวลา
+let ghCalls = 0;
+async function tryLive(url) { try { const r = await fetch(url + '/api/page', { cache:'no-store' }); if (!r.ok) return null; return await r.json(); } catch { return null; } }
+async function findLive(ms) {
+  const end = Date.now() + ms; let known = API;
+  while (true) {
+    if (known) { const live = await tryLive(known); if (live) { API = known; return live; } }
+    if (ghCalls < 40) { try { ghCalls++; const j = await (await fetch(STATIC.statusApi + (STATIC.statusApi.includes('?') ? '&' : '?') + 'ref=main&t=' + Date.now(), { cache:'no-store' })).json();
+      const st = JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g, '')))));
+      if (st.online && st.donateUrl) { const live = await tryLive(st.donateUrl); if (live) { API = st.donateUrl; return live; } known = st.donateUrl; } } catch {} }
+    if (Date.now() + 2500 > end) return null;
+    await new Promise(r => setTimeout(r, 2500));
+  }
+}
+function goLive(live) { page = { ...page, ...live, profile: page.profile, stickers: page.stickers }; const n = $('notice'); $('dot').classList.toggle('on', page.widgetOnline); $('statusText').textContent = page.widgetOnline ? 'กำลังไลฟ์ · ข้อความขึ้นจอทันที' : 'ตอนนี้ไม่ได้ไลฟ์'; if (n) { if (page.widgetOnline) n.style.display = 'none'; else { n.style.display = ''; n.textContent = 'หมายเหตุ: ตอนนี้วิดเจ็ตแจ้งเตือนปิดอยู่ โดเนทได้ตามปกติ แต่ข้อความจะยังไม่ขึ้นจอ'; } } }
 $('form').addEventListener('submit', async e => {
   e.preventDefault();
   if (EDIT) return;
@@ -308,13 +323,21 @@ $('form').addEventListener('submit', async e => {
   if (amount < mn || amount > mx) { $('err').textContent = `ยอดโดเนทต้องอยู่ระหว่าง ${mn} - ${mx.toLocaleString('th-TH')} บาท`; return; }
   try { $('remember').checked ? localStorage.setItem('kd_name', $('dname').value) : localStorage.removeItem('kd_name'); } catch {}
   $('payBtn').disabled = true;
+  const btnTxt = $('payBtn').innerHTML;
+  if (STATIC && !API) { $('payBtn').innerHTML = 'กำลังเชื่อมต่อ...'; const live = await findLive(12000); $('payBtn').innerHTML = btnTxt; if (live) goLive(live); }
   if (STATIC && !API) {
     current = { offline:true, amount: amount.toFixed(2), payload: ppPayload(STATIC.ppId, amount), accountName: STATIC.page.accountName };
     showQr(); $('payBtn').disabled = false; return;
   }
   try {
-    const r = await fetch(API + '/api/donate', { method:'POST', headers:{'Content-Type':'text/plain'},
+    const send = () => fetch(API + '/api/donate', { method:'POST', headers:{'Content-Type':'text/plain'},
       body: JSON.stringify({ amount, name:$('dname').value, message:$('msg').value }) });
+    let r;
+    try { r = await send(); } catch (e1) {
+      if (!(STATIC && e1 instanceof TypeError)) throw e1;
+      $('payBtn').innerHTML = 'กำลังเชื่อมต่อ...'; const live = await findLive(12000); $('payBtn').innerHTML = btnTxt;
+      if (!live) throw e1; goLive(live); r = await send();
+    }
     const j = await r.json();
     if (!r.ok) throw new Error(j.error || 'เกิดข้อผิดพลาด');
     current = j; showQr();
@@ -396,6 +419,7 @@ async function load() {
     $('dot').classList.toggle('on', page.widgetOnline);
     $('statusText').textContent = page.widgetOnline ? 'กำลังไลฟ์ · ข้อความขึ้นจอทันที' : 'ตอนนี้ไม่ได้ไลฟ์';
     const n = $('notice');
+    if (STATIC && !API) { findLive(120000).then(live => { if (live) goLive(live); }); }
     if (STATIC && !API) { n.style.display = ''; n.textContent = '💖 เปิดรับโดเนทตลอด 24 ชม. · ตอนนี้ไม่ได้ไลฟ์ ข้อความจะขึ้นจอเฉพาะตอนไลฟ์'; $('statusText').textContent = 'เปิดรับโดเนท · ไม่ได้ไลฟ์'; }
     else if (!page.ready) { n.style.display = ''; n.textContent = 'สตรีมเมอร์ยังไม่ได้ตั้งค่าบัญชีรับเงิน'; }
     else if (!page.widgetOnline) { n.style.display = ''; n.textContent = 'หมายเหตุ: ตอนนี้วิดเจ็ตแจ้งเตือนปิดอยู่ โดเนทได้ตามปกติ แต่ข้อความจะยังไม่ขึ้นจอ'; }
