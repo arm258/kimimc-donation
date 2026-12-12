@@ -95,7 +95,10 @@
   /* ---- แอนิเมชันโฮเวอร์ + วาร์ปตอนคลิก ---- */
   .lk:hover { transform:perspective(700px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-4px) scale(1.035); box-shadow:0 14px 30px rgba(0,0,0,.28); }
   .lk:active { transform:scale(.96); transition-duration:.08s; }
-  .lk .th { transition:transform .25s cubic-bezier(.3,1.6,.5,1); } .lk:hover .th { transform:scale(1.12) rotate(-6deg); }
+  .lk .th { transition:scale .3s cubic-bezier(.3,1.7,.5,1), rotate .3s, translate .3s cubic-bezier(.3,1.7,.5,1), filter .3s; } .lk:hover .th { scale:1.22; rotate:-7deg; translate:0 -6px; filter:drop-shadow(0 8px 10px rgba(0,0,0,.4)); }
+  .lk .tx { display:inline-block; transition:scale .3s cubic-bezier(.3,1.7,.5,1); } .lk:hover .tx { scale:1.07; }
+  #nm, .bio, #fol .fol, #discT, #share { transition:scale .3s cubic-bezier(.3,1.7,.5,1); } #nm:hover, .bio:hover, #fol .fol:hover, #share:hover { scale:1.08; }
+  #warpcv { position:absolute; inset:0; width:100%; height:100%; }
   #av { transition:transform .3s cubic-bezier(.3,1.6,.5,1); cursor:pointer; } #av:hover { transform:scale(1.07) rotate(-3deg); }
   .soc a:hover { transform:translateY(-4px) scale(1.22) rotate(-8deg); transition:transform .25s cubic-bezier(.3,1.8,.5,1); }
   #warp { position:fixed; inset:0; z-index:9999; pointer-events:none; overflow:hidden; display:none; }
@@ -104,7 +107,7 @@
   #warp .fl { position:absolute; inset:0; background:radial-gradient(circle at var(--wx) var(--wy), #fff 0 30%, var(--wc,#ffd1dc) 60%, var(--page,#12060a) 100%); clip-path:circle(0% at var(--wx) var(--wy)); }
   #warp.on .ln { animation:wLines .75s cubic-bezier(.55,0,.8,.4) forwards; }
   #warp.on .fl { animation:wFlash .75s cubic-bezier(.7,0,.85,.3) .15s forwards; }
-  body.warping .wrap { animation:wZoom .8s cubic-bezier(.6,0,.9,.4) forwards; transform-origin:var(--ox) var(--oy); }
+  body.warping .wrap { animation:wZoom 1s cubic-bezier(.6,0,.9,.4) forwards; transform-origin:var(--ox) var(--oy); }
   @keyframes wLines { 0% { opacity:0; transform:scale(.6) rotate(0deg); } 30% { opacity:1; } 100% { opacity:1; transform:scale(2.4) rotate(14deg); } }
   @keyframes wFlash { to { clip-path:circle(150% at var(--wx) var(--wy)); } }
   @keyframes wZoom { to { transform:scale(2.6); filter:blur(10px) brightness(1.8); opacity:.2; } }
@@ -114,7 +117,7 @@
 <body>
 <video id="bgv" muted loop playsinline autoplay preload="auto" style="position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;display:none;pointer-events:none"></video><video id="bgov" muted loop playsinline autoplay preload="auto" style="position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;display:none;pointer-events:none;mix-blend-mode:screen"></video><div id="bgdim" style="position:fixed;inset:0;z-index:0;pointer-events:none;display:none"></div>
 <canvas id="fx" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;display:none"></canvas>
-<div id="warp"><div class="ln"></div><div class="fl"></div></div>
+<div id="warp"><canvas id="warpcv"></canvas></div>
 <div class="wrap" id="wrap">
   <button class="share" id="share" title="แชร์"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></button>
   <div id="stk"></div>
@@ -227,7 +230,7 @@ function btnHtml(b, st, i) {
   if (shine === 'none') cls.push('ns'); else { cls.push('sh'); css += `--sp:${{ slow: '4.5s', normal: '2.6s', fast: '1.3s' }[shine] || '2.6s'};--shc:${s.shineColor ? hexA(s.shineColor, .55) : 'rgba(255,255,255,.45)'};`; }
   if (s.anim && s.anim !== 'none') cls.push('a-' + s.anim);
   const shape = lp.thumbShape || 'rounded';
-  return `<a class="${cls.join(' ')}" href="${esc(b.href)}" ${b.ext ? 'target="_blank" rel="noopener"' : ''} data-id="${esc(b.id)}" style="${css}">${b.thumb ? `<span class="th ${shape} ${lp.thumbBig ? 'big' : ''}" style="background-image:url('${esc(b.thumb)}')"></span>` : ''}${esc(b.text)}${b.dots ? '<span class="dots">⋮</span>' : ''}</a>`;
+  return `<a class="${cls.join(' ')}" href="${esc(b.href)}" ${b.ext ? 'target="_blank" rel="noopener"' : ''} data-id="${esc(b.id)}" style="${css}">${b.thumb ? `<span class="th ${shape} ${lp.thumbBig ? 'big' : ''}" style="background-image:url('${esc(b.thumb)}')"></span>` : ''}<span class="tx">${esc(b.text)}</span>${b.dots ? '<span class="dots">⋮</span>' : ''}</a>`;
 }
 function hexA(hex, a) { const h = (hex || '#fff').replace('#', ''); const n = parseInt(h.length === 3 ? h.replace(/./g, '$&$&') : h, 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; }
 function applyBgVideo(src, dim, blur) {
@@ -342,31 +345,111 @@ if (STATIC) {
   const jelly = el => { if (RM || el._j) return; el._j = 1;
     const a = el.animate([{ scale: '1' }, { scale: '1.07 .95' }, { scale: '.97 1.04' }, { scale: '1.02 .99' }, { scale: '1' }], { duration: 520, easing: 'ease-out' });
     a.onfinish = a.oncancel = () => { el._j = 0; }; };
-  document.addEventListener('pointerover', e => { if (e.pointerType === 'touch') return; const el = e.target.closest('.lk, .soc a, #av, #disc'); if (el && !el.contains(e.relatedTarget)) jelly(el); });
+  document.addEventListener('pointerover', e => { if (e.pointerType === 'touch') return; const el = e.target.closest('.lk, .soc a, #av, #disc, #nm, .bio, #fol .fol, #share'); if (el && !el.contains(e.relatedTarget)) jelly(el); });
   document.addEventListener('pointermove', e => { const el = e.target.closest('.lk'); if (!el || e.pointerType === 'touch') return; const r = el.getBoundingClientRect();
     el.style.setProperty('--ry', (((e.clientX - r.left) / r.width - .5) * 8).toFixed(2) + 'deg'); el.style.setProperty('--rx', ((.5 - (e.clientY - r.top) / r.height) * 10).toFixed(2) + 'deg'); });
   document.addEventListener('pointerout', e => { const el = e.target.closest('.lk'); if (el && !el.contains(e.relatedTarget)) { el.style.removeProperty('--rx'); el.style.removeProperty('--ry'); } });
   document.addEventListener('touchstart', e => { const el = e.target.closest('.lk, .soc a'); if (el) jelly(el); }, { passive: true });
-  // วาร์ป
+  // วาร์ป: ใช้สีจากวิดีโอ/พื้นหลังที่ตั้งไว้ + เส้นดาวพุ่ง + คลื่นกระแทก + แฟลช + เสียง "ฟึ้ม"
   let going = false;
+  const hex2 = c => { const n = parseInt(String(c).replace('#', '').padEnd(6, '0').slice(0, 6), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+  function palette() {
+    const out = [];
+    const v = $('bgv');
+    try {
+      if (v && v.style.display !== 'none' && v.readyState >= 2 && v.videoWidth) {
+        const c = document.createElement('canvas'); c.width = 24; c.height = 14; const g = c.getContext('2d'); g.drawImage(v, 0, 0, 24, 14);
+        const d = g.getImageData(0, 0, 24, 14).data, px = [];
+        for (let i = 0; i < d.length; i += 4) { const r = d[i], gg = d[i + 1], b = d[i + 2], mx = Math.max(r, gg, b), mn = Math.min(r, gg, b); px.push({ c: [r, gg, b], s: (mx - mn) * (mx / 255) + mx * .25 }); }
+        px.sort((x, y) => y.s - x.s); for (let i = 0; i < px.length && out.length < 6; i += Math.max(1, (px.length / 18) | 0)) out.push(px[i].c);
+      }
+    } catch {}
+    if (out.length < 3) { const cs = getComputedStyle(document.documentElement); for (const k of ['--btn', '--ring', '--text']) { const x = cs.getPropertyValue(k).trim(); if (/^#/.test(x)) out.push(hex2(x)); } out.push([255, 122, 198], [138, 92, 255], [255, 220, 120]); }
+    // ทำให้สีสดขึ้น
+    return out.map(([r, g, b]) => { const m = Math.max(r, g, b, 1), k = Math.min(2.4, 255 / m); return [Math.min(255, r * k * 1.05) | 0, Math.min(255, g * k) | 0, Math.min(255, b * k) | 0]; });
+  }
+  let actx;
+  function whoosh() {
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume();
+      const t = actx.currentTime, out = actx.createGain(); out.gain.value = .55; out.connect(actx.destination);
+      // ลมดูด (noise กวาดความถี่ขึ้น)
+      const len = 1.3, buf = actx.createBuffer(2, actx.sampleRate * len, actx.sampleRate);
+      for (let ch = 0; ch < 2; ch++) { const d = buf.getChannelData(ch); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+      const n = actx.createBufferSource(); n.buffer = buf;
+      const bp = actx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.4; bp.frequency.setValueAtTime(180, t); bp.frequency.exponentialRampToValueAtTime(5200, t + .85);
+      const ng = actx.createGain(); ng.gain.setValueAtTime(.0001, t); ng.gain.exponentialRampToValueAtTime(.9, t + .7); ng.gain.exponentialRampToValueAtTime(.0001, t + 1.15);
+      n.connect(bp).connect(ng).connect(out); n.start(t); n.stop(t + len);
+      // เสียงไซเรนพุ่ง (โทนต่ำ→สูง)
+      const o = actx.createOscillator(), og = actx.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(70, t); o.frequency.exponentialRampToValueAtTime(900, t + .8);
+      const lp = actx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(400, t); lp.frequency.exponentialRampToValueAtTime(3000, t + .8);
+      og.gain.setValueAtTime(.0001, t); og.gain.exponentialRampToValueAtTime(.18, t + .6); og.gain.exponentialRampToValueAtTime(.0001, t + .9);
+      o.connect(lp).connect(og).connect(out); o.start(t); o.stop(t + 1);
+      // บูมตอนทะลุ
+      const k = actx.createOscillator(), kg = actx.createGain(); k.type = 'sine'; k.frequency.setValueAtTime(120, t + .78); k.frequency.exponentialRampToValueAtTime(32, t + 1.25);
+      kg.gain.setValueAtTime(.0001, t + .76); kg.gain.exponentialRampToValueAtTime(1, t + .8); kg.gain.exponentialRampToValueAtTime(.0001, t + 1.3);
+      k.connect(kg).connect(out); k.start(t + .76); k.stop(t + 1.35);
+    } catch {}
+  }
+  function runWarp(x, y, pal, done) {
+    const w = $('warp'), cv = $('warpcv'), dpr = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr; const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const R = Math.hypot(Math.max(x, W - x), Math.max(y, H - y)), N = Math.round(Math.min(520, 260 * (W * H) / (420 * 860)) + 140);
+    const P = Array.from({ length: N }, () => ({ a: Math.random() * 6.283, d: Math.random() * R * .9, v: .4 + Math.random(), c: pal[(Math.random() * pal.length) | 0], w: .6 + Math.random() * 2.2 }));
+    const rgb = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`, T = 1150, t0 = performance.now(); let last = t0;
+    const brightest = pal.slice().sort((p, q) => (q[0] + q[1] + q[2]) - (p[0] + p[1] + p[2]))[0];
+    w.classList.add('on');
+    (function fr(now) {
+      const t = Math.max(0, Math.min(1, (now - t0) / T)), dt = Math.max(0, Math.min(50, now - last)) / 16.7; last = Math.max(last, now);
+      const e = Math.pow(t, 2.2);
+      g.globalCompositeOperation = 'source-over';
+      g.globalCompositeOperation = 'destination-out'; g.fillStyle = `rgba(0,0,0,${.45 - .25 * e})`; g.fillRect(0, 0, W, H);  // จางของเก่า = หางเส้น (โปร่งให้เห็นวิดีโอพุ่ง)
+      g.globalCompositeOperation = 'lighter';
+      // แกนแสงตรงกลาง
+      const cr = 30 + e * R * .9, gr = g.createRadialGradient(x, y, 0, x, y, cr);
+      gr.addColorStop(0, rgb([255, 255, 255], .5 + .5 * e)); gr.addColorStop(.25, rgb(pal[0], .45 * (0.4 + e))); gr.addColorStop(1, rgb(pal[0], 0)); g.fillStyle = gr; g.beginPath(); g.arc(x, y, cr, 0, 6.283); g.fill();
+      // เส้นดาวพุ่ง
+      for (const p of P) {
+        p.d += p.v * (2 + 70 * e) * dt * (0.3 + p.d / R);
+        if (p.d > R * 1.1) { p.d = Math.random() * R * .15; p.a = Math.random() * 6.283; }
+        const L = p.v * (4 + 260 * e) * (0.3 + p.d / R), ca = Math.cos(p.a), sa = Math.sin(p.a);
+        const x1 = x + ca * p.d, y1 = y + sa * p.d, x2 = x + ca * (p.d + L), y2 = y + sa * (p.d + L);
+        const lg = g.createLinearGradient(x1, y1, x2, y2); lg.addColorStop(0, rgb(p.c, 0)); lg.addColorStop(1, rgb(p.c, .95));
+        g.strokeStyle = lg; g.lineWidth = p.w * (1 + 2.5 * e); g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+      }
+      // คลื่นกระแทก 3 วง
+      for (const [s0, col] of [[0, [255, 255, 255]], [.18, pal[1] || pal[0]], [.62, brightest]]) { const q = (t - s0) / .45; if (q > 0 && q < 1) { g.strokeStyle = rgb(col, (1 - q) * .9); g.lineWidth = 3 + 26 * (1 - q); g.beginPath(); g.arc(x, y, q * R * 1.15, 0, 6.283); g.stroke(); } }
+      // แฟลชจบ: สีจากพื้นหลัง → ขาว
+      if (t > .7) { g.globalCompositeOperation = 'source-over'; const f = (t - .7) / .3; g.fillStyle = rgb(brightest, Math.min(1, f * 1.3)); g.fillRect(0, 0, W, H); if (f > .55) { g.fillStyle = `rgba(255,255,255,${(f - .55) / .45})`; g.fillRect(0, 0, W, H); } }
+      if (t < 1) requestAnimationFrame(fr); else done();
+    })(t0);
+  }
+  function resetWarp() {
+    going = false; const w = $('warp'); w.classList.remove('on'); document.body.classList.remove('warping');
+    const cv = $('warpcv'); cv.getContext('2d').clearRect(0, 0, cv.width, cv.height);
+    for (const el of [$('bgv'), $('bgov'), $('fx'), $('wrap')]) if (el) el.getAnimations().forEach(x => x.cancel());
+    document.querySelectorAll('.lk, .soc a').forEach(el => el.getAnimations().forEach(x => { if (x.effect && x.effect.getTiming().fill === 'forwards') x.cancel(); }));
+  }
   document.addEventListener('click', e => {
     const a = e.target.closest('.lk, .soc a'); if (!a) return; if (EDIT) e.preventDefault(); if (RM || going) return;
     if ((!EDIT && e.defaultPrevented) || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.target.closest('.dots')) return;
     const href = a.getAttribute('href'); if (!href || href === '#' || href.startsWith('javascript:')) return;
     e.preventDefault(); going = true;
-    const w = $('warp'), root = document.documentElement;
-    root.style.setProperty('--wx', e.clientX + 'px'); root.style.setProperty('--wy', e.clientY + 'px'); { const r = $('wrap').getBoundingClientRect(); root.style.setProperty('--ox', (e.clientX - r.left) + 'px'); root.style.setProperty('--oy', (e.clientY - r.top) + 'px'); }
-    const bg = getComputedStyle(a).backgroundColor; if (bg && !/rgba\(0, 0, 0, 0\)|transparent/.test(bg)) w.style.setProperty('--wc', bg);
-    a.animate([{ scale: '1' }, { scale: '1.12' }], { duration: 300, easing: 'ease-out', fill: 'forwards' });
-    w.classList.remove('on'); void w.offsetWidth; w.classList.add('on'); document.body.classList.add('warping');
-    try { if (navigator.vibrate) navigator.vibrate(18); } catch {}
+    const x = e.clientX || innerWidth / 2, y = e.clientY || innerHeight / 2, root = document.documentElement;
+    root.style.setProperty('--wx', x + 'px'); root.style.setProperty('--wy', y + 'px'); { const r = $('wrap').getBoundingClientRect(); root.style.setProperty('--ox', (x - r.left) + 'px'); root.style.setProperty('--oy', (y - r.top) + 'px'); }
+    const pal = palette();
+    whoosh(); try { navigator.vibrate && navigator.vibrate([15, 40, 30]); } catch {}
+    a.animate([{ scale: '1' }, { scale: '1.15' }], { duration: 280, easing: 'cubic-bezier(.3,1.6,.5,1)', fill: 'forwards' });
+    document.body.classList.add('warping');
+    // วิดีโอพื้นหลังพุ่งเข้าหาจุดที่กด
+    const zo = { transformOrigin: `${x}px ${y}px` };
+    for (const el of [$('bgv'), $('bgov')]) if (el && el.style.display !== 'none') { Object.assign(el.style, zo); el.animate([{ transform: 'scale(1)', filter: 'saturate(1) brightness(1) blur(0)' }, { transform: 'scale(1.25)', filter: 'saturate(1.4) brightness(1.2) blur(0)', offset: .35 }, { transform: 'scale(4)', filter: 'saturate(2) brightness(2.2) blur(8px)' }], { duration: 1150, easing: 'cubic-bezier(.6,0,.9,.5)', fill: 'forwards' }); }
     const url = a.href;
-    if (EDIT) { setTimeout(() => { w.classList.remove('on'); document.body.classList.remove('warping'); a.getAnimations().forEach(x => x.cancel()); going = false; }, 1100); return; } // ตัวอย่างในหลังบ้าน: โชว์วาร์ปแต่ไม่ไปเว็บจริง
-    setTimeout(() => { location.href = url; }, 820);
-    setTimeout(() => { going = false; }, 3000);
+    runWarp(x, y, pal, () => { if (EDIT) setTimeout(resetWarp, 350); else location.href = url; });
+    setTimeout(() => { going = false; }, 4000);
   });
   // กดย้อนกลับมาแล้วหน้าเว็บต้องกลับเป็นปกติ
-  addEventListener('pageshow', () => { going = false; $('warp').classList.remove('on'); document.body.classList.remove('warping'); });
+  addEventListener('pageshow', resetWarp);
 })();
 </script>
 </body>
