@@ -184,6 +184,7 @@ function applyProfile(p) {
   $('cover').style.backgroundImage = p.cover ? `url("${p.cover}")` : '';
   document.body.classList.toggle('nocover', !!p.coverOff);
   $('avatar').style.backgroundImage = p.avatar ? `url("${p.avatar}")` : '';
+  { const a = $('avatar').style; a.backgroundColor = p.avatarBgOff ? 'transparent' : (p.avatarBg || ''); a.borderColor = p.avatarRingOff ? 'transparent' : ''; a.borderWidth = p.avatarRingOff ? '0' : ''; }
   $('name').textContent = p.name || '';
   $('handle').textContent = p.handle ? '@' + p.handle : '';
   $('bio').textContent = p.bio || '';
