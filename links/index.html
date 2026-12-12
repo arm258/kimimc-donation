@@ -453,14 +453,26 @@ if (EDIT) {
     if (m.data.musicTest === 'play') { aud.play().catch(() => {}); } else if (m.data.musicTest === 'stop') aud.pause();
     if (m.data.introTest && window.kdIntro) kdIntro(lp, true); });
 }
+// อ่านสถานะ (ลิงก์โปรแกรม + ยอดผู้ติดตาม) · ลองจากหน้าเว็บเดียวกันก่อน แล้วค่อย raw · GitHub API ใช้เป็นตัวสุดท้ายนาน ๆ ครั้ง
+// (GitHub API จำกัด 60 ครั้ง/ชม. ต่อ IP — เน็ตมือถือหลายคนใช้ IP เดียวกัน เลยโดนบล็อกบ่อย)
+let kdApiAt = 0;
+async function kdStatusAll(rel, force) {
+  const t = Date.now(), api = STATIC.statusApi || '';
+  const m = api.match(/repos\/([^/]+)\/([^/]+)\/contents\/(.+)$/);
+  const get = async (u, b64) => { try { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) return null; const j = await r.json(); return b64 ? JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g, ''))))) : j; } catch { return null; } };
+  const srcs = [get(new URL(rel + '?t=' + t, location.href).href, 0)];
+  if (m) srcs.push(get(`https://raw.githubusercontent.com/${m[1]}/${m[2]}/main/${m[3]}?t=${t}`, 0));
+  let out = (await Promise.all(srcs)).filter(Boolean);
+  if (api && (force || !out.length || out.every(s => !s.online)) && t - kdApiAt > (force ? 20000 : 60000)) { kdApiAt = t; const a = await get(api + (api.includes('?') ? '&' : '?') + 'ref=main&t=' + t, 1); if (a) out.push(a); }
+  return out.sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
+}
 if (STATIC) {
   lp = STATIC.linkpage; prof = STATIC.profile; folTotal = STATIC.followersTotal || 0; stickers = lp.stickers || []; apply();
-  (async () => { try {
-    const j = await (await fetch(STATIC.statusApi, { cache:'no-store' })).json();
-    const st = JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g, '')))));
-    if (st.followersTotal) { folTotal = st.followersTotal; apply(); }
-    if (st.online && st.donateUrl) { await fetch(st.donateUrl + '/api/page', { cache:'no-store' }); liveUrl = st.donateUrl; apply(); }
-  } catch {} })();
+  (async () => { for (let k = 0; k < 6 && !liveUrl; k++) { try {
+    const all = await kdStatusAll('status.json', k > 0); const st = all[0];
+    if (st && st.followersTotal && st.followersTotal !== folTotal) { folTotal = st.followersTotal; apply(); }
+    for (const s of all) { if (!s.online || !s.donateUrl) continue; try { const r = await fetch(s.donateUrl + '/api/page', { cache:'no-store' }); if (r.ok) { liveUrl = s.donateUrl; apply(); break; } } catch {} }
+  } catch {} if (!liveUrl) await new Promise(r => setTimeout(r, 5000)); } })();
 } else fetch('/api/links').then(r => r.json()).then(j => { lp = j.linkpage; prof = j.profile; folTotal = j.followersTotal || 0; stickers = lp.stickers || []; apply(); if (EDIT) post('links-ready', {}); });
 
 // ---------- เด้งเวลาเอาเมาส์ไปชี้ + เอียงตามเมาส์ + วาร์ปตอนคลิก ----------
