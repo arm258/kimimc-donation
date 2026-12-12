@@ -419,9 +419,10 @@ aud.onplay = aud.onpause = aud.onvolumechange = setPlayUi;
 // เบราว์เซอร์ไม่ยอมให้เล่นเสียงเองจนกว่าคนดูจะแตะหน้าเว็บครั้งแรก → เล่นทันทีที่แตะ
 $('disc').addEventListener('click', () => { if (EDIT) return; if (aud.paused || aud.muted) { wantPlay = true; aud.muted = false; aud.play().catch(() => {}); kdAm && kdAm.stop(); } else { wantPlay = false; aud.pause(); kdAm && kdAm.stop(); } });
 $('share').onclick = () => { navigator.clipboard?.writeText(location.href.split('?')[0]); const t = $('toast'); t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 1600); };
-$('links').addEventListener('click', e => { const a = e.target.closest('.lk'); if (!a || EDIT) return; const id = a.dataset.id; if (!id || id === 'donate') return;
-  const base = STATIC ? liveUrl : ''; if (STATIC && !base) return;
-  navigator.sendBeacon?.(base + '/api/links/click', new Blob([JSON.stringify({ id })], { type:'text/plain' })); });
+function kdBeacon(id) { const base = STATIC ? liveUrl : ''; if (STATIC && !base) return false; navigator.sendBeacon?.(base + '/api/links/click', new Blob([JSON.stringify({ id })], { type:'text/plain' })); return true; }
+$('links').addEventListener('click', e => { const a = e.target.closest('.lk'); if (!a || EDIT) return; const id = a.dataset.id; if (!id) return; kdBeacon(id); });
+// นับคนเข้าเว็บ (ครั้งละ 1 ต่อการเปิดหน้า · หน้าเว็บบน GitHub ต้องรอรู้ที่อยู่ของโปรแกรมก่อน)
+if (!EDIT && !/[?&]preview/.test(location.search)) { let tries = 0; const tv = () => { if (kdBeacon('__visit')) return; if (++tries < 20) setTimeout(tv, 1000); }; setTimeout(tv, 800); }
 
 function post(type, data) { if (parent !== window) parent.postMessage({ kd:true, type, data }, '*'); }
 if (EDIT) {
