@@ -145,6 +145,7 @@ function apply() {
   document.body.classList.toggle('anim', lp.bgType === 'gradient' && !!lp.bgAnim);
   $('av').className = 'av ' + (lp.avatarShape || 'circle');
   $('av').style.backgroundImage = `url("${prof.avatar || 'assets/kimi-180.png'}")`;
+  { const a = $('av').style; a.backgroundColor = prof.avatarBgOff ? 'transparent' : (prof.avatarBg || ''); if (prof.avatarBgOff) a.boxShadow = 'none'; else a.boxShadow = ''; a.borderWidth = prof.avatarRingOff ? '0' : ''; }
   $('nm').textContent = prof.name; document.title = prof.name + ' | ลิงก์';
   $('bio').textContent = lp.bio || '';
   const icCol = lp.socialColorOn ? (lp.socialColor || lp.textColor) : lp.textColor;
