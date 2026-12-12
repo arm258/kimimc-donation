@@ -112,12 +112,29 @@
   @keyframes wFlash { to { clip-path:circle(150% at var(--wx) var(--wy)); } }
   @keyframes wZoom { to { transform:scale(2.6); filter:blur(10px) brightness(1.8); opacity:.2; } }
   @media (prefers-reduced-motion:reduce) { #warp, body.warping .wrap { animation:none !important; } }
+
+  /* ---- หน้าเปิด "กดเพื่อเริ่มเว็บ" ---- */
+  #intro { position:fixed; inset:0; z-index:10000; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  #intro .half { position:absolute; top:0; bottom:0; width:50.5%; background:rgba(12,4,8,.42); -webkit-backdrop-filter:blur(16px) saturate(1.2); backdrop-filter:blur(16px) saturate(1.2); transition:transform 1s cubic-bezier(.7,0,.25,1), opacity 1s; }
+  #intro .half.l { left:0; box-shadow:inset -1px 0 0 rgba(255,255,255,.18); } #intro .half.r { right:0; box-shadow:inset 1px 0 0 rgba(255,255,255,.18); }
+  #intro.open .half.l { transform:translateX(-102%); } #intro.open .half.r { transform:translateX(102%); }
+  #intro .tap { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); text-align:center; color:#fff; font-weight:700; pointer-events:none; transition:opacity .25s, transform .25s; }
+  #intro .tap b { display:inline-block; font-size:clamp(20px,5.5vw,30px); letter-spacing:.5px; padding:14px 30px; border-radius:99px; background:rgba(255,255,255,.12); border:1.5px solid rgba(255,255,255,.45); box-shadow:0 0 30px rgba(255,80,120,.45); animation:inPulse 1.6s ease-in-out infinite; text-shadow:0 2px 8px rgba(0,0,0,.5); }
+  #intro .tap small { display:block; margin-top:14px; font-size:clamp(14px,3.8vw,18px); font-weight:600; opacity:.9; text-shadow:0 2px 8px rgba(0,0,0,.6); }
+  #intro.go .tap { opacity:0; transform:translate(-50%,-50%) scale(.85); }
+  #intro .chibi { position:absolute; left:50%; top:50%; width:min(62vw,300px); transform:translate(-50%,-50%) scale(0); opacity:0; pointer-events:none; filter:drop-shadow(0 12px 30px rgba(0,0,0,.45)); }
+  #intro.go .chibi { animation:chPop .55s cubic-bezier(.3,1.7,.5,1) forwards; }
+  #intro.open .chibi { animation:chOut .95s cubic-bezier(.6,0,.3,1) forwards; }
+  @keyframes inPulse { 50% { transform:scale(1.06); box-shadow:0 0 46px rgba(255,80,120,.7); } }
+  @keyframes chPop { 0% { transform:translate(-50%,-50%) scale(0) rotate(-12deg); opacity:0; } 100% { transform:translate(-50%,-50%) scale(1) rotate(0); opacity:1; } }
+  @keyframes chOut { 0% { transform:translate(-50%,-50%) scale(1); opacity:1; } 25% { transform:translate(-40%,-52%) scale(1.04); opacity:1; } 100% { transform:translate(-200%,-50%) scale(.8) rotate(-10deg); opacity:0; } }
 </style>
 </head>
 <body>
 <video id="bgv" muted loop playsinline autoplay preload="auto" style="position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;display:none;pointer-events:none"></video><video id="bgov" muted loop playsinline autoplay preload="auto" style="position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;display:none;pointer-events:none;mix-blend-mode:screen"></video><div id="bgdim" style="position:fixed;inset:0;z-index:0;pointer-events:none;display:none"></div>
 <canvas id="fx" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;display:none"></canvas>
 <div id="warp"><canvas id="warpcv"></canvas></div>
+<div id="intro" hidden><div class="half l"></div><div class="half r"></div><img class="chibi" id="introImg" alt=""><div class="tap"><b id="introTxt">กดเพื่อเข้า</b><small id="introSub"></small></div></div>
 <div class="wrap" id="wrap">
   <button class="share" id="share" title="แชร์"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></button>
   <div id="stk"></div>
@@ -164,6 +181,7 @@ const ICONS = {
   'เว็บไซต์':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>',
 };
 function apply() {
+  if (window.kdIntro && !window.__introDone) { window.__introDone = true; kdIntro(lp); }
   const r = document.documentElement.style;
   r.setProperty('--text', lp.textColor); r.setProperty('--btn', lp.btnColor); r.setProperty('--btnText', lp.btnText);
   r.setProperty('--radius', lp.btnRadius + 'px'); r.setProperty('--shadow', lp.btnShadow); r.setProperty('--ring', lp.avatarRing); r.setProperty('--font', `'${lp.font}'`);
@@ -336,7 +354,8 @@ if (EDIT) {
   });
   addEventListener('pointerup', () => { if (drag && drag.disc) { drag = null; post('links-music', { x: lp.music.x, y: lp.music.y }); return; } if (drag) { drag = null; post('links-stickers', stickers); } });
   addEventListener('message', e => { const m = e.data; if (!m || !m.kd || m.type !== 'links-preview') return; lp = m.data.linkpage; prof = m.data.profile; folTotal = m.data.followersTotal || folTotal; stickers = lp.stickers || []; sel = m.data.sel ?? sel; apply(); if (sel === 'disc') $('disc').classList.add('sel');
-    if (m.data.musicTest === 'play') { aud.play().catch(() => {}); } else if (m.data.musicTest === 'stop') aud.pause(); });
+    if (m.data.musicTest === 'play') { aud.play().catch(() => {}); } else if (m.data.musicTest === 'stop') aud.pause();
+    if (m.data.introTest && window.kdIntro) kdIntro(lp, true); });
 }
 if (STATIC) {
   lp = STATIC.linkpage; prof = STATIC.profile; folTotal = STATIC.followersTotal || 0; stickers = lp.stickers || []; apply();
@@ -467,6 +486,51 @@ if (STATIC) {
   });
   // กดย้อนกลับมาแล้วหน้าเว็บต้องกลับเป็นปกติ
   addEventListener('pageshow', resetWarp);
+})();
+
+// ---------- หน้าเปิด: กดเพื่อเริ่มเว็บ → ตัวคิมิเด้ง → เลื่อนออกซ้าย + ม่านเปิด + เสียง ----------
+(() => {
+  const el = $('intro'); let done = false, shown = false;
+  function swoosh() {
+    try {
+      const C = window.AudioContext || window.webkitAudioContext; const ac = window.__introAc = window.__introAc || new C(); if (ac.state === 'suspended') ac.resume();
+      const t = ac.currentTime, sr = ac.sampleRate, out = ac.createGain(); out.gain.value = .5; out.connect(ac.destination);
+      const env = (g, pts) => { g.gain.setValueAtTime(.0001, pts[0][0]); for (const [tt, v] of pts.slice(1)) g.gain.exponentialRampToValueAtTime(Math.max(.0001, v), tt); };
+      // ป๊อป! ตอนตัวเด้ง
+      const o = ac.createOscillator(), og = ac.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(320, t); o.frequency.exponentialRampToValueAtTime(880, t + .12);
+      env(og, [[t, 0], [t + .01, .5], [t + .22, .0001]]); o.connect(og).connect(out); o.start(t); o.stop(t + .25);
+      // ระฆังใส ๆ
+      for (const [f, a] of [[1319, .16], [1976, .09], [2637, .05]]) { const b = ac.createOscillator(), bg = ac.createGain(); b.type = 'sine'; b.frequency.value = f; env(bg, [[t + .05, 0], [t + .06, a], [t + 1.1, .0001]]); b.connect(bg).connect(out); b.start(t + .05); b.stop(t + 1.2); }
+      // ฟู่ว... ลมเปิดม่าน (ค่อย ๆ ดังแล้วจางหาย)
+      const len = 1.6, buf = ac.createBuffer(2, sr * len, sr); for (let c = 0; c < 2; c++) { const d = buf.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+      const n = ac.createBufferSource(); n.buffer = buf; const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = .9;
+      const t2 = t + .75; bp.frequency.setValueAtTime(2400, t2); bp.frequency.exponentialRampToValueAtTime(380, t2 + 1.2);
+      const ng = ac.createGain(); env(ng, [[t2, 0], [t2 + .25, .55], [t2 + 1.3, .0001]]);
+      const pan = ac.createStereoPanner ? ac.createStereoPanner() : null; if (pan) { pan.pan.setValueAtTime(.6, t2); pan.pan.linearRampToValueAtTime(-.8, t2 + 1.2); n.connect(bp).connect(ng).connect(pan).connect(out); } else n.connect(bp).connect(ng).connect(out);
+      n.start(t2); n.stop(t2 + len);
+    } catch {}
+  }
+  function music(m) {
+    if (!m || !m.on || !m.src || m.autoplay === false) return;
+    try { aud.muted = false; const v = aud.volume; aud.volume = 0; aud.play().then(() => { let k = 0; const it = setInterval(() => { k++; aud.volume = Math.min(v, v * k / 20); if (k >= 20) clearInterval(it); }, 60); }).catch(() => { aud.volume = v; }); wantPlay = true; } catch {}
+  }
+  window.kdIntro = (cfg, force) => {
+    const it = (cfg && cfg.intro) || {};
+    if ((!force && (EDIT || shown)) || it.on === false) { if (!force) el.hidden = true; return; }
+    shown = true; done = false; el.hidden = false; el.className = '';
+    $('introTxt').textContent = it.text || 'กดเพื่อเข้า';
+    $('introSub').textContent = it.sub ?? 'ลิงก์รวมของ kimiMC';
+    let src = it.img || ''; if (STATIC && src.startsWith('/assets/')) src = src.slice(1); $('introImg').src = src; $('introImg').style.display = src ? '' : 'none';
+    const start = e => {
+      if (done) return; done = true; if (e) { e.preventDefault(); e.stopPropagation(); }
+      music(cfg.music); if (it.sound !== false) swoosh();
+      el.classList.add('go');
+      setTimeout(() => el.classList.add('open'), src ? 850 : 150);
+      setTimeout(() => { el.hidden = true; el.className = ''; }, (src ? 850 : 150) + 1100);
+    };
+    el.onpointerdown = start; el.onkeydown = start;
+  };
+  addEventListener('keydown', e => { if (!el.hidden && !done && (e.key === 'Enter' || e.key === ' ')) el.onpointerdown && el.onpointerdown(e); });
 })();
 </script>
 </body>
