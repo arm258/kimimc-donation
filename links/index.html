@@ -92,11 +92,30 @@
   @keyframes spin { to { transform:rotate(360deg); } }
   .toast { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:#222; color:#fff; padding:10px 18px; border-radius:99px; font-size:14px; opacity:0; transition:.25s; z-index:20; }
   .toast.show { opacity:1; }
+
+  /* ---- แอนิเมชันโฮเวอร์ + วาร์ปตอนคลิก ---- */
+  .lk:hover { transform:perspective(700px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-4px) scale(1.035); box-shadow:0 14px 30px rgba(0,0,0,.28); }
+  .lk:active { transform:scale(.96); transition-duration:.08s; }
+  .lk .th { transition:transform .25s cubic-bezier(.3,1.6,.5,1); } .lk:hover .th { transform:scale(1.12) rotate(-6deg); }
+  #av { transition:transform .3s cubic-bezier(.3,1.6,.5,1); cursor:pointer; } #av:hover { transform:scale(1.07) rotate(-3deg); }
+  .soc a:hover { transform:translateY(-4px) scale(1.22) rotate(-8deg); transition:transform .25s cubic-bezier(.3,1.8,.5,1); }
+  #warp { position:fixed; inset:0; z-index:9999; pointer-events:none; overflow:hidden; display:none; }
+  #warp.on { display:block; pointer-events:auto; }
+  #warp .ln { position:absolute; inset:-60%; background:repeating-conic-gradient(from 0deg at var(--wx) var(--wy), transparent 0 2.6deg, rgba(255,255,255,.7) 2.6deg 3.1deg, transparent 3.1deg 5.3deg, rgba(255,255,255,.35) 5.3deg 5.6deg); -webkit-mask:radial-gradient(circle at var(--wx) var(--wy), transparent 0 12%, #000 38%); mask:radial-gradient(circle at var(--wx) var(--wy), transparent 0 12%, #000 38%); opacity:0; transform-origin:var(--wx) var(--wy); }
+  #warp .fl { position:absolute; inset:0; background:radial-gradient(circle at var(--wx) var(--wy), #fff 0 30%, var(--wc,#ffd1dc) 60%, var(--page,#12060a) 100%); clip-path:circle(0% at var(--wx) var(--wy)); }
+  #warp.on .ln { animation:wLines .75s cubic-bezier(.55,0,.8,.4) forwards; }
+  #warp.on .fl { animation:wFlash .75s cubic-bezier(.7,0,.85,.3) .15s forwards; }
+  body.warping .wrap { animation:wZoom .8s cubic-bezier(.6,0,.9,.4) forwards; transform-origin:var(--ox) var(--oy); }
+  @keyframes wLines { 0% { opacity:0; transform:scale(.6) rotate(0deg); } 30% { opacity:1; } 100% { opacity:1; transform:scale(2.4) rotate(14deg); } }
+  @keyframes wFlash { to { clip-path:circle(150% at var(--wx) var(--wy)); } }
+  @keyframes wZoom { to { transform:scale(2.6); filter:blur(10px) brightness(1.8); opacity:.2; } }
+  @media (prefers-reduced-motion:reduce) { #warp, body.warping .wrap { animation:none !important; } }
 </style>
 </head>
 <body>
 <video id="bgv" muted loop playsinline autoplay preload="auto" style="position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;display:none;pointer-events:none"></video><video id="bgov" muted loop playsinline autoplay preload="auto" style="position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;display:none;pointer-events:none;mix-blend-mode:screen"></video><div id="bgdim" style="position:fixed;inset:0;z-index:0;pointer-events:none;display:none"></div>
 <canvas id="fx" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;display:none"></canvas>
+<div id="warp"><div class="ln"></div><div class="fl"></div></div>
 <div class="wrap" id="wrap">
   <button class="share" id="share" title="แชร์"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></button>
   <div id="stk"></div>
@@ -317,6 +336,37 @@ if (STATIC) {
     if (st.online && st.donateUrl) { await fetch(st.donateUrl + '/api/page', { cache:'no-store' }); liveUrl = st.donateUrl; apply(); }
   } catch {} })();
 } else fetch('/api/links').then(r => r.json()).then(j => { lp = j.linkpage; prof = j.profile; folTotal = j.followersTotal || 0; stickers = lp.stickers || []; apply(); if (EDIT) post('links-ready', {}); });
+
+// ---------- เด้งเวลาเอาเมาส์ไปชี้ + เอียงตามเมาส์ + วาร์ปตอนคลิก ----------
+(() => {
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const jelly = el => { if (RM || EDIT || el._j) return; el._j = 1;
+    const a = el.animate([{ scale: '1' }, { scale: '1.07 .95' }, { scale: '.97 1.04' }, { scale: '1.02 .99' }, { scale: '1' }], { duration: 520, easing: 'ease-out' });
+    a.onfinish = a.oncancel = () => { el._j = 0; }; };
+  document.addEventListener('pointerover', e => { if (e.pointerType === 'touch') return; const el = e.target.closest('.lk, .soc a, #av, #disc'); if (el && !el.contains(e.relatedTarget)) jelly(el); });
+  document.addEventListener('pointermove', e => { const el = e.target.closest('.lk'); if (!el || e.pointerType === 'touch') return; const r = el.getBoundingClientRect();
+    el.style.setProperty('--ry', (((e.clientX - r.left) / r.width - .5) * 8).toFixed(2) + 'deg'); el.style.setProperty('--rx', ((.5 - (e.clientY - r.top) / r.height) * 10).toFixed(2) + 'deg'); });
+  document.addEventListener('pointerout', e => { const el = e.target.closest('.lk'); if (el && !el.contains(e.relatedTarget)) { el.style.removeProperty('--rx'); el.style.removeProperty('--ry'); } });
+  document.addEventListener('touchstart', e => { const el = e.target.closest('.lk, .soc a'); if (el) jelly(el); }, { passive: true });
+  // วาร์ป
+  let going = false;
+  document.addEventListener('click', e => {
+    const a = e.target.closest('.lk, .soc a'); if (!a || EDIT || RM || going) return;
+    if (e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.target.closest('.dots')) return;
+    const href = a.getAttribute('href'); if (!href || href === '#' || href.startsWith('javascript:')) return;
+    e.preventDefault(); going = true;
+    const w = $('warp'), root = document.documentElement;
+    root.style.setProperty('--wx', e.clientX + 'px'); root.style.setProperty('--wy', e.clientY + 'px'); { const r = $('wrap').getBoundingClientRect(); root.style.setProperty('--ox', (e.clientX - r.left) + 'px'); root.style.setProperty('--oy', (e.clientY - r.top) + 'px'); }
+    const bg = getComputedStyle(a).backgroundColor; if (bg && !/rgba\(0, 0, 0, 0\)|transparent/.test(bg)) w.style.setProperty('--wc', bg);
+    a.animate([{ scale: '1' }, { scale: '1.12' }], { duration: 300, easing: 'ease-out', fill: 'forwards' });
+    w.classList.remove('on'); void w.offsetWidth; w.classList.add('on'); document.body.classList.add('warping');
+    try { if (navigator.vibrate) navigator.vibrate(18); } catch {}
+    const url = a.href; setTimeout(() => { location.href = url; }, 820);
+    setTimeout(() => { going = false; }, 3000);
+  });
+  // กดย้อนกลับมาแล้วหน้าเว็บต้องกลับเป็นปกติ
+  addEventListener('pageshow', () => { going = false; $('warp').classList.remove('on'); document.body.classList.remove('warping'); });
+})();
 </script>
 </body>
 </html>
