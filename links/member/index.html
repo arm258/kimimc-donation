@@ -77,7 +77,7 @@ function render() {
   if (M.font) { r.setProperty('--font', `'${M.font}'`); window.kdLoadFonts?.([M.font]); }
   if (!STATIC) $('back').href = '/links';
   const img = u => u || '';
-  const guide = tab === 'm' ? (M.guideM || (STATIC ? '../assets/member-guide-m.jpg' : '/assets/member-guide-m.jpg')) : (M.guideP || (STATIC ? '../assets/member-guide-p.jpg' : '/assets/member-guide-p.jpg'));
+  const guide = tab === 'm' ? (M.guideM || (STATIC ? '../assets/member-guide-m.jpg?v=2' : '/assets/member-guide-m.jpg?v=2')) : (M.guideP || (STATIC ? '../assets/member-guide-p.jpg?v=2' : '/assets/member-guide-p.jpg?v=2'));
   const tiers = (M.tiers || []).filter(t => t.on !== false);
   $('app').innerHTML = `
   <div class="hero">
@@ -90,7 +90,7 @@ function render() {
   <h2>🪜 ทำ 3 ขั้นตอน</h2>
   <div class="step"><div class="n">1</div><div class="st"><b>สมัครเมมเบอร์ YouTube</b><p>เลือกระดับที่ชอบด้านล่าง แล้วกดสมัครที่ช่อง YouTube</p>${M.joinUrl ? `<a class="btn yt" href="${esc(M.joinUrl)}" target="_blank" rel="noopener">▶ สมัครเมมเบอร์</a>` : ''}</div></div>
   <div class="step"><div class="n">2</div><div class="st"><b>เข้าเซิร์ฟ Discord</b><p>ถ้ายังไม่ได้อยู่ในเซิร์ฟ กดเข้าก่อนเลย</p>${M.discordUrl ? `<a class="btn dc" href="${esc(M.discordUrl)}" target="_blank" rel="noopener">💬 เข้าเซิร์ฟ Discord</a>` : ''}</div></div>
-  <div class="step"><div class="n">3</div><div class="st"><b>เชื่อม YouTube กับ Discord</b><p>ทำครั้งเดียว แล้วยศจะขึ้นเองภายในไม่กี่นาที ตามระดับที่สมัคร</p>
+  <div class="step"><div class="n">3</div><div class="st"><b>เชื่อม YouTube กับ Discord</b><p>ทำครั้งเดียว ยศขึ้นเองภายในไม่กี่นาที ตามระดับที่สมัคร</p><p style="margin-top:8px;color:#fff;font-weight:600">⚙️ ตั้งค่า → 🔗 แอปที่เชื่อมต่อแล้ว → การเชื่อมต่อ → ▶ YouTube</p>
     <div class="tabs"><button data-tab="m" class="${tab === 'm' ? 'on' : ''}">📱 มือถือ</button><button data-tab="p" class="${tab === 'p' ? 'on' : ''}">💻 คอม</button></div>
     <div class="guide"><img src="${esc(guide)}" alt="วิธีเชื่อม YouTube กับ Discord" loading="lazy"></div>
     <div class="warn">⚠️ ต้องล็อกอิน <b>บัญชี YouTube เดียวกับที่ใช้สมัครเมมเบอร์</b><br>เลิกสมัครเมื่อไร ยศจะถูกถอดออกเองอัตโนมัติ</div>
