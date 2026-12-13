@@ -111,6 +111,8 @@
   @keyframes wLines { 0% { opacity:0; transform:scale(.6) rotate(0deg); } 30% { opacity:1; } 100% { opacity:1; transform:scale(2.4) rotate(14deg); } }
   @keyframes wFlash { to { clip-path:circle(150% at var(--wx) var(--wy)); } }
   @keyframes wZoom { to { transform:scale(2.6); filter:blur(10px) brightness(1.8); opacity:.2; } }
+  @keyframes wZoomL { to { transform:scale(2.2); opacity:0; } }
+  body.lite.warping .wrap { animation-name:wZoomL; will-change:transform,opacity; }
   @media (prefers-reduced-motion:reduce) { #warp, body.warping .wrap { animation:none !important; } }
 
   /* ---- หน้าเปิด "กดเพื่อเริ่มเว็บ" ---- */
@@ -152,8 +154,10 @@
 <div class="toast" id="toast">คัดลอกลิงก์แล้ว</div>
 <audio id="aud" loop preload="auto"></audio>
 <script src="assets/fx.js"></script>
-<script>window.KD_STATIC = {"linkpage":{"bio":"ติดต่องานสปอนเซอร์ | โดเนท :3 👇","bgType":"gradient","bg1":"#12060a","bg2":"#5a0b1c","bgImage":"","bgAnim":true,"textColor":"#fff1f3","font":"Mitr","btnStyle":"soft","btnColor":"#2a0d15","btnText":"#fff1f3","btnRadius":18,"btnShadow":"#e21c3b","intro":{"on":true,"text":"กดเพื่อเข้า","sub":"ลิงก์รวมของ kimiMC","img":"assets/chibi-intro.webp","sound":true},"showDonate":true,"donateText":"💖 โดเนทให้ {name}","showFollowers":" 576K followers","followersAuto":true,"followersSuffix":"followers","showWork":true,"workText":" ผลงานสปอนเซอร์","donateThumb":"assets/mxk6m1qn8411ce.gif","workThumb":"assets/mxk6q50q64e2ee.gif","donateStyle":{"anim":"pulse"},"workStyle":{"angle":315,"text":"#ffdd00","bg1":"#000000","custom":false,"shine":"none","anim":"none"},"thumbShape":"rounded","thumbBig":true,"music":{"src":"assets/mxk0fflk74804d.mp3","title":"อยากกินนมม (1)","volume":0.35,"x":35,"y":43,"size":78,"on":true,"cover":"assets/mxk0m22s1ac2af.png","hole":true,"arm":true,"shine":true,"coverX":50,"coverY":49,"coverZoom":310,"coverMode":"none","vin1":"#111111","vin2":"#1e1e1e","labelColor":"#8a0a0a","ringColor":"#ffffff","armColor":"#d9d9d9","holeColor":"#111111","glow":false,"glowColor":"#d946ef"},"avatarShape":"circle","avatarRing":"#e21c3b","links":[{"id":"lmemmxm0dvjg","title":"👑 รับยศสมาชิก Discord","url":"https://arm258.github.io/kimimc-donation/links/member/","thumb":"assets/mxk8h3p2325557.gif","on":true},{"id":"lt1","title":"KimiGameTiktok ","url":"https://kimigametiktok-shop.onrender.com/","thumb":"assets/mxjxcwyq4007e7.png","on":true},{"id":"lt4","title":"\u003c Sponsorship Inquiries >","url":"https://line.me/ti/p/cmzfada4ke","thumb":"","on":true,"style":{"custom":false}},{"id":"lt0","title":"Plants on Fire: Clash & Defend App - App Store","url":"https://plants-on-fire.onelink.me/MKL4/0b9pwnix","thumb":"assets/mxjxcwn0e6a28f.jpg","on":true},{"id":"lt5","title":"\u003c ไลน์ ติดต่องาน :3 >","url":"https://line.me/ti/p/cMZFAdA4ke","thumb":"assets/mxjxcxcg7330a2.png","on":true},{"id":"lt6","title":"\u003c อีเมล ติดต่องาน > (kiminotojobb@gmail.com)","url":"mailto:kiminotojobb@gmail.com","thumb":"assets/mxjxcxjl097c42.png","on":true},{"id":"lmxk0mydc","title":"","url":"","thumb":"","on":true},{"id":"lt2","title":"โดเนท เริ่มต้น 1 บาท 20 บาท ส่งเสียงได้","url":"https://sociabuzz.com/kimimc","thumb":"","on":false},{"id":"lt3","title":"sociabuzz ( กดเพื่อโดเนท )","url":"https://sociabuzz.com/kimimc","thumb":"assets/mxjxcx65b9a191.jpg","on":false},{"id":"lt7","title":"ผลงานของ KimiMc","url":"https://arm258.github.io/kimimc-donation/links/work/","thumb":"assets/mxjxcxt7ab7ebe.png","on":false},{"id":"lt8","title":"\u003cSocial>","url":"https://www.tiktok.com/@axmjax","thumb":"","on":true},{"id":"lt9","title":"แฟนเพจ เฟสบุ้ค","url":"https://www.facebook.com/profile.php?id=61588398687516&locale=th_TH","thumb":"assets/mxjxcy1391c5ad.png","on":true},{"id":"lt10","title":"tiktok","url":"https://www.tiktok.com/@axmjax","thumb":"assets/mxjxcy7af18dd4.png","on":true},{"id":"lt11","title":"Youtube","url":"https://youtube.com/@kimimc1","thumb":"assets/mxjxcyfw78f98d.jpg","on":true},{"id":"lt12","title":"@kimi07x","url":"https://www.instagram.com/kimi07x/","thumb":"assets/mxjxcyotb829fa.png","on":true},{"id":"lt13","title":"เข้าร่วม Discord ของผม","url":"https://discord.gg/7wQhUXjEca","thumb":"assets/mxjxcyv60b35a9.png","on":true},{"id":"lt14","title":"ขอบคุณทุกการสนับสนุนนะคั้บ","url":"https://www.tiktok.com/@axmjax","thumb":"assets/mxjxcz5v014cd2.png","on":true}],"stickers":[],"fx":"sakura","fxSpeed":0.2,"bgVideo":"/assets/bg/space2.mp4","bgVideoDim":0.25,"folSt":{"icon":"none","emoji":"💖","bgOn":true,"bg":"#030303","borderC":"#000000","strokeW":0,"bgOpacity":0.7},"donateAt":0,"workAt":0,"workFirst":false,"socialColorOn":false,"socialRound":false},"profile":{"name":"KimiMC","avatar":"assets/mxk8h3p2325557.gif","links":[{"type":"YouTube","url":"https://www.youtube.com/@KimiMc1","hide":false},{"type":"TikTok","url":"https://www.tiktok.com/@axmjax","hide":false},{"type":"Facebook","url":"https://www.facebook.com/profile.php?id=61588398687516","hide":false},{"type":"Instagram","url":"https://www.instagram.com/kimi07x/","hide":false}],"avatarBgOff":true},"clicks":{},"followersTotal":575300,"statusApi":"https://api.github.com/repos/arm258/kimimc-donation/contents/links/status.json"};</script>
 <script>
+// มือถือแรงน้อย → โหมดเบา (ภาพยังสวย แต่ลดงานที่หนักเครื่อง)
+window.KD_LITE = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 3;
+if (window.KD_LITE) document.addEventListener('DOMContentLoaded', () => document.body.classList.add('lite'));
 const $ = id => document.getElementById(id);
 // โหลดเพลงก่อนอย่างอื่น: ตั้งไฟล์เพลงทันทีที่เปิดหน้า แล้วค่อยให้วิดีโอพื้นหลังโหลดตามหลัง
 (function () {
@@ -267,7 +271,7 @@ const KDFlight = (() => {
   const PAL = [
     ['#ffb38a', '#c4532b', '#4a1508', 0], ['#9fe3ff', '#2f7fd0', '#0b2350', 0], ['#ffe2a8', '#d99a4a', '#5a3310', 1], ['#e7c4ff', '#8e4fd6', '#2a0d4f', 1],
     ['#b8ffcf', '#3aa36a', '#0b3a22', 0], ['#ffd1e6', '#e0558f', '#4f0d2a', 1], ['#f2f2f2', '#9b9b9b', '#2b2b2b', 0], ['#ffcf73', '#e0752c', '#5a1a05', 1]];
-  function size() { dpr = Math.min(1.5, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); }
+  function size() { dpr = Math.min(window.KD_LITE ? 1 : 1.5, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); }
   function star(init) { return { x: R(-1.6, 1.6), y: R(-1, 1), z: init ? R(.02, 1) : R(.85, 1), c: Math.random() < .12 ? ['#bcd7ff', '#ffd9b0', '#ffc2e6'][Math.random() * 3 | 0] : '#ffffff', b: R(.5, 1) }; }
   function nebSprite(hue) {
     const c = document.createElement('canvas'), S = 512; c.width = c.height = S; const x = c.getContext('2d');
@@ -302,7 +306,11 @@ const KDFlight = (() => {
     const gr = x.createRadialGradient(-14, -14, 4, 0, 0, 44); gr.addColorStop(0, '#a99a9a'); gr.addColorStop(.6, '#5d5258'); gr.addColorStop(1, '#1d181c'); x.fillStyle = gr; x.fill(); return c;
   }
   function proj(x, y, z) { const f = Math.max(W, H) * .55; return [W / 2 + x / z * f, H / 2 + y / z * f, f / z]; }
+  let fpsN = 0, fpsT = 0;
   function frame(t) {
+    if (window.KD_HOLD) { last = t; raf = requestAnimationFrame(frame); return; } // หยุดวาดชั่วคราวตอนวาร์ป (เครื่องแรงน้อย)
+    // วัดความลื่นช่วงแรก ถ้าเครื่องช้า → เปลี่ยนเป็นโหมดเบา
+    if (!window.KD_LITE && fpsN < 90 && last) { fpsT += t - last; if (++fpsN === 90 && fpsT / 90 > 24) { window.KD_LITE = true; document.body.classList.add('lite'); stars.length = Math.round(stars.length * .5); size(); } }
     const dt = Math.min(.05, (t - (last || t)) / 1000) * speed; last = t; T += dt;
     g.fillStyle = '#030208'; g.fillRect(0, 0, W, H);
     // เนบิวลา: ขยายเข้าหาเราเรื่อย ๆ แล้วจางหายแทนที่ด้วยก้อนใหม่ที่อยู่ไกลกว่า
@@ -346,7 +354,7 @@ const KDFlight = (() => {
       speed = (opt && opt.speed) || 1;
       if (!cv) { cv = document.createElement('canvas'); cv.id = 'bgfl'; cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none'; host.parentNode.insertBefore(cv, host); g = cv.getContext('2d'); addEventListener('resize', () => cv && size()); }
       cv.style.display = 'block'; size();
-      if (!stars.length) { const n = Math.round(650 * Math.min(1.6, W * H / (1280 * 720) + .4)); for (let i = 0; i < n; i++) stars.push(star(true)); neb = [newNeb(.7), newNeb(1.4), newNeb(2.3)]; planets = [newPlanet(true)]; nextPlanet = R(6, 9); }
+      if (!stars.length) { const n = Math.round((window.KD_LITE ? 300 : 650) * Math.min(1.6, W * H / (1280 * 720) + .4)); for (let i = 0; i < n; i++) stars.push(star(true)); neb = [newNeb(.7), newNeb(1.4), newNeb(2.3)]; planets = [newPlanet(true)]; nextPlanet = R(6, 9); }
       if (!raf) { last = 0; raf = requestAnimationFrame(frame); }
     },
     stop() { if (raf) cancelAnimationFrame(raf); raf = 0; if (cv) cv.style.display = 'none'; },
@@ -537,10 +545,12 @@ if (STATIC) {
     } catch {}
   }
   function runWarp(x, y, pal, done) {
-    const w = $('warp'), cv = $('warpcv'), dpr = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight;
+    const LITE = !!window.KD_LITE, w = $('warp'), cv = $('warpcv'), dpr = Math.min(LITE ? 1 : 1.5, devicePixelRatio || 1), W = innerWidth, H = innerHeight;
+    if (LITE) window.KD_HOLD = true;
     cv.width = W * dpr; cv.height = H * dpr; const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const R = Math.hypot(Math.max(x, W - x), Math.max(y, H - y)), N = Math.round(Math.min(520, 260 * (W * H) / (420 * 860)) + 140);
-    const P = Array.from({ length: N }, () => ({ a: Math.random() * 6.283, d: Math.random() * R * .9, v: .4 + Math.random(), c: pal[(Math.random() * pal.length) | 0], w: .6 + Math.random() * 2.2 }));
+    const R = Math.hypot(Math.max(x, W - x), Math.max(y, H - y)), N = Math.round((Math.min(520, 260 * (W * H) / (420 * 860)) + 140) * (LITE ? .35 : 1));
+    const P = Array.from({ length: N }, () => ({ a: Math.random() * 6.283, d: Math.random() * R * .9, v: .4 + Math.random(), ci: (Math.random() * pal.length) | 0, thick: Math.random() < .35 }));
+    const PC = pal.map(c => [`rgba(${c[0]},${c[1]},${c[2]},.32)`, `rgba(${c[0]},${c[1]},${c[2]},.95)`]);
     const rgb = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`, T = 1300, t0 = performance.now(); let last = t0;
     const brightest = pal.slice().sort((p, q) => (q[0] + q[1] + q[2]) - (p[0] + p[1] + p[2]))[0];
     w.classList.add('on');
@@ -553,24 +563,27 @@ if (STATIC) {
       // แกนแสงตรงกลาง
       const cr = 30 + e * R * .9, gr = g.createRadialGradient(x, y, 0, x, y, cr);
       gr.addColorStop(0, rgb([255, 255, 255], .5 + .5 * e)); gr.addColorStop(.25, rgb(pal[0], .45 * (0.4 + e))); gr.addColorStop(1, rgb(pal[0], 0)); g.fillStyle = gr; g.beginPath(); g.arc(x, y, cr, 0, 6.283); g.fill();
-      // เส้นดาวพุ่ง
+      // เส้นดาวพุ่ง (รวมเส้นสีเดียวกันวาดทีเดียว = เร็วขึ้นมากบนมือถือ) · หางจาง + หัวสว่าง
+      const paths = pal.map(() => [[new Path2D(), new Path2D()], [new Path2D(), new Path2D()]]);
       for (const p of P) {
         p.d += p.v * (2 + 70 * e) * dt * (0.3 + p.d / R);
         if (p.d > R * 1.1) { p.d = Math.random() * R * .15; p.a = Math.random() * 6.283; }
-        const L = p.v * (4 + 260 * e) * (0.3 + p.d / R), ca = Math.cos(p.a), sa = Math.sin(p.a);
-        const x1 = x + ca * p.d, y1 = y + sa * p.d, x2 = x + ca * (p.d + L), y2 = y + sa * (p.d + L);
-        const lg = g.createLinearGradient(x1, y1, x2, y2); lg.addColorStop(0, rgb(p.c, 0)); lg.addColorStop(1, rgb(p.c, .95));
-        g.strokeStyle = lg; g.lineWidth = p.w * (1 + 2.5 * e); g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+        const L = p.v * (4 + 260 * e) * (0.3 + p.d / R), ca = Math.cos(p.a), sa = Math.sin(p.a), m = p.d + L * .55;
+        const pp = paths[p.ci][p.thick ? 1 : 0];
+        pp[0].moveTo(x + ca * p.d, y + sa * p.d); pp[0].lineTo(x + ca * m, y + sa * m);
+        pp[1].moveTo(x + ca * m, y + sa * m); pp[1].lineTo(x + ca * (p.d + L), y + sa * (p.d + L));
       }
+      g.lineCap = 'round';
+      paths.forEach((byW, ci) => byW.forEach((pp, th) => { g.lineWidth = (th ? 2.4 : 1) * (1 + 2.5 * e); g.strokeStyle = PC[ci][0]; g.stroke(pp[0]); g.strokeStyle = PC[ci][1]; g.stroke(pp[1]); }));
       // คลื่นกระแทก 3 วง
       for (const [s0, col] of [[0, [255, 255, 255]], [.18, pal[1] || pal[0]], [.62, brightest]]) { const q = (t - s0) / .45; if (q > 0 && q < 1) { g.strokeStyle = rgb(col, (1 - q) * .9); g.lineWidth = 3 + 26 * (1 - q); g.beginPath(); g.arc(x, y, q * R * 1.15, 0, 6.283); g.stroke(); } }
       // แฟลชจบ: สีจากพื้นหลัง → ขาว
       if (t > .7) { g.globalCompositeOperation = 'source-over'; const f = (t - .7) / .3; g.fillStyle = rgb(brightest, Math.min(1, f * 1.3)); g.fillRect(0, 0, W, H); if (f > .55) { g.fillStyle = `rgba(255,255,255,${(f - .55) / .45})`; g.fillRect(0, 0, W, H); } }
-      if (t < 1) requestAnimationFrame(fr); else done();
+      if (t < 1) requestAnimationFrame(fr); else { window.KD_HOLD = false; done(); }
     })(t0);
   }
   function resetWarp() {
-    going = false; const w = $('warp'); w.classList.remove('on'); document.body.classList.remove('warping');
+    going = false; window.KD_HOLD = false; const w = $('warp'); w.classList.remove('on'); document.body.classList.remove('warping');
     const cv = $('warpcv'); cv.getContext('2d').clearRect(0, 0, cv.width, cv.height);
     for (const el of [$('bgv'), $('bgov'), $('fx'), $('wrap')]) if (el) el.getAnimations().forEach(x => x.cancel());
     document.querySelectorAll('.lk, .soc a').forEach(el => el.getAnimations().forEach(x => { if (x.effect && x.effect.getTiming().fill === 'forwards') x.cancel(); }));
@@ -588,7 +601,7 @@ if (STATIC) {
     document.body.classList.add('warping');
     // วิดีโอพื้นหลังพุ่งเข้าหาจุดที่กด
     const zo = { transformOrigin: `${x}px ${y}px` };
-    for (const el of [$('bgv'), $('bgov')]) if (el && el.style.display !== 'none') { Object.assign(el.style, zo); el.animate([{ transform: 'scale(1)', filter: 'saturate(1) brightness(1) blur(0)' }, { transform: 'scale(1.25)', filter: 'saturate(1.4) brightness(1.2) blur(0)', offset: .35 }, { transform: 'scale(4)', filter: 'saturate(2) brightness(2.2) blur(8px)' }], { duration: 1300, easing: 'cubic-bezier(.6,0,.9,.5)', fill: 'forwards' }); }
+    for (const el of [$('bgv'), $('bgov')]) if (el && el.style.display !== 'none') { Object.assign(el.style, zo); el.animate([{ transform: 'scale(1)', filter: 'saturate(1) brightness(1) blur(0)' }, { transform: 'scale(1.25)', filter: 'saturate(1.4) brightness(1.2) blur(0)', offset: .35 }, window.KD_LITE ? { transform: 'scale(4)', filter: 'brightness(2)' } : { transform: 'scale(4)', filter: 'saturate(2) brightness(2.2) blur(8px)' }], { duration: 1300, easing: 'cubic-bezier(.6,0,.9,.5)', fill: 'forwards' }); }
     const url = a.href;
     runWarp(x, y, pal, () => { if (EDIT) setTimeout(resetWarp, 350); else location.href = url; });
     setTimeout(() => { going = false; }, 4000);
