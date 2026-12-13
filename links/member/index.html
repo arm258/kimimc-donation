@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>รับยศสมาชิก</title>
+<link rel="icon" href="../assets/kimi-180.png">
+<script src="../assets/fonts.js"></script>
+<style>
+  :root { --a:#ff4d6d; --bg:#12090c; --card:#22141a; --line:rgba(255,255,255,.09); --t:#fff; --m:rgba(255,255,255,.66); --font:'Kanit'; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; background:var(--bg); color:var(--t); font-family:var(--font),'Kanit','Noto Sans Thai',sans-serif; -webkit-font-smoothing:antialiased; }
+  body::before { content:''; position:fixed; inset:0; pointer-events:none; z-index:-1; background:
+    radial-gradient(900px 600px at 50% -10%, color-mix(in srgb,var(--a) 32%,transparent), transparent 62%),
+    radial-gradient(700px 500px at 100% 100%, color-mix(in srgb,var(--a) 12%,transparent), transparent 60%); }
+  a { color:inherit; }
+  .wrap { max-width:760px; margin:0 auto; padding:34px 18px 60px; }
+  .hero { text-align:center; }
+  .av { width:104px; height:104px; border-radius:50%; object-fit:cover; border:4px solid var(--a); box-shadow:0 10px 40px color-mix(in srgb,var(--a) 45%,transparent); background:#2a1a20; }
+  h1 { font-size:clamp(30px,7vw,46px); margin:14px 0 6px; line-height:1.15; font-weight:800; }
+  h1 span { color:var(--a); }
+  .sub { color:var(--m); font-size:16.5px; margin:0 auto; max-width:560px; line-height:1.6; white-space:pre-line; }
+  .badge { display:inline-flex; gap:8px; align-items:center; margin-top:14px; padding:7px 16px; border-radius:999px; background:rgba(255,255,255,.06); border:1px solid var(--line); font-size:13.5px; color:var(--m); }
+  .badge b { color:#5dffa0; }
+  h2 { font-size:22px; margin:38px 0 14px; display:flex; align-items:center; gap:10px; }
+  h2::after { content:''; flex:1; height:1px; background:var(--line); }
+  .step { display:flex; gap:16px; align-items:flex-start; background:var(--card); border:1px solid var(--line); border-radius:22px; padding:18px; margin-bottom:12px; }
+  .n { flex:none; width:46px; height:46px; border-radius:50%; display:grid; place-items:center; font-weight:800; font-size:22px; background:linear-gradient(135deg,var(--a),color-mix(in srgb,var(--a) 60%,#000)); box-shadow:0 6px 18px color-mix(in srgb,var(--a) 40%,transparent); }
+  .st { flex:1; min-width:0; }
+  .st b { font-size:18.5px; display:block; }
+  .st p { margin:4px 0 0; color:var(--m); font-size:14.5px; line-height:1.55; }
+  .btn { display:inline-flex; align-items:center; gap:8px; margin-top:12px; padding:11px 20px; border-radius:14px; font-weight:700; font-size:15px; text-decoration:none; border:0; cursor:pointer; font-family:inherit; color:#fff; transition:transform .15s, filter .15s; }
+  .btn:hover { transform:translateY(-2px); filter:brightness(1.08); }
+  .btn.yt { background:#ff0033; }
+  .btn.dc { background:#5865f2; }
+  .btn.g { background:rgba(255,255,255,.08); border:1px solid var(--line); }
+  .tabs { display:inline-flex; gap:6px; margin-top:12px; background:rgba(255,255,255,.05); padding:5px; border-radius:14px; }
+  .tabs button { border:0; background:none; color:var(--m); font-family:inherit; font-size:14.5px; font-weight:600; padding:8px 16px; border-radius:10px; cursor:pointer; }
+  .tabs button.on { background:var(--a); color:#fff; }
+  .guide { margin-top:12px; border-radius:18px; overflow:hidden; border:1px solid var(--line); }
+  .guide img { display:block; width:100%; height:auto; }
+  .tiers { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; }
+  .tier { position:relative; background:var(--card); border:1.5px solid var(--line); border-radius:22px; padding:18px 18px 16px; overflow:hidden; }
+  .tier::before { content:''; position:absolute; inset:0 0 auto; height:5px; background:var(--c); }
+  .tier .em { font-size:30px; }
+  .tier .nm { font-size:19px; font-weight:700; margin-top:4px; }
+  .tier .pr { font-size:26px; font-weight:800; color:var(--c); margin:2px 0 10px; }
+  .tier .pr small { font-size:14px; color:var(--m); font-weight:500; }
+  .tier ul { margin:0; padding:0; list-style:none; font-size:14px; line-height:1.5; color:rgba(255,255,255,.86); }
+  .tier li { padding:4px 0 4px 22px; position:relative; }
+  .tier li::before { content:'✓'; position:absolute; left:0; color:var(--c); font-weight:800; }
+  .tier .role { display:inline-block; margin-top:12px; font-size:12.5px; padding:4px 11px; border-radius:999px; background:color-mix(in srgb,var(--c) 18%,transparent); color:var(--c); font-weight:600; }
+  .faq details { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px 18px; margin-bottom:10px; }
+  .faq summary { cursor:pointer; font-weight:600; font-size:16px; }
+  .faq p { color:var(--m); margin:8px 0 0; line-height:1.6; font-size:14.5px; white-space:pre-line; }
+  .warn { background:#2b1a10; border:1px solid #7a4a10; color:#ffd9a0; border-radius:16px; padding:14px 18px; font-size:14.5px; line-height:1.6; margin-top:14px; }
+  .warn b { color:#ffd84a; }
+  .foot { text-align:center; color:var(--m); font-size:13px; margin-top:34px; }
+  .foot a { color:var(--m); }
+  .soon { display:none; background:rgba(255,216,74,.1); border:1px solid rgba(255,216,74,.35); color:#ffe08a; border-radius:16px; padding:12px 16px; text-align:center; margin-top:18px; font-size:14.5px; }
+  .back { position:fixed; top:14px; left:14px; width:42px; height:42px; border-radius:50%; display:grid; place-items:center; background:rgba(0,0,0,.35); border:1px solid var(--line); text-decoration:none; font-size:18px; backdrop-filter:blur(8px); }
+</style>
+</head>
+<body>
+<a class="back" id="back" href="../" title="กลับหน้าลิงก์">←</a>
+<div class="wrap" id="app"></div>
+<script>window.KD_STATIC = {"member":{"title":"รับยศสมาชิก","sub":"สมัครเมมเบอร์ YouTube แล้วเชื่อมบัญชีกับ Discord\nได้ยศและห้องพิเศษอัตโนมัติ ไม่ต้องรอทีมงานตรวจ","joinUrl":"https://www.youtube.com/@KimiMc1/join","discordUrl":"","accent":"#ff4d6d","font":"Kanit","soon":true,"soonText":"ระบบรับยศอัตโนมัติกำลังจะเปิดเร็ว ๆ นี้ (รอ YouTube อนุมัติเมมเบอร์)","guideM":"","guideP":"","tiers":[{"id":"t1","on":true,"emoji":"🐹","name":"ตะเภาเบบี๋","price":25,"color":"#7aa8ff","role":"ตะเภาเบบี๋","perks":"ป้ายผู้สนับสนุน\nอีโมจิ\nเซิฟมายคราฟที่เล่นกับ Kimi ได้ทั้งมือถือและคอม\nได้รับการตอบกลับความคิดเห็นก่อนคนอื่น\nสิทธิ์ดูวิดีโอก่อนใคร\nModpack ที่เล่นในคลิป\nเล่นเกมกับคุณ"},{"id":"t2","on":true,"emoji":"🐹","name":"ตะเภาอ้วน","price":50,"color":"#b98cff","role":"ตะเภาอ้วน","perks":"ห้อง Discord พิเศษสำหรับสมาชิก\nการอัปเดตรูปภาพและสถานะ\nวิดีโอสำหรับสมาชิกเท่านั้น\nเล่น Roblox กับ Kimi\n+ สิทธิพิเศษจากระดับก่อนหน้า"},{"id":"t3","on":true,"emoji":"👑","name":"ตะเภาอ้วนระยะสุดท้าย","price":150,"color":"#ffd84a","role":"ตะเภาอ้วนระยะสุดท้าย","perks":"รูปกราบงาม ๆ ในดิสคอร์ด\n+ สิทธิพิเศษจากระดับก่อนหน้า"}],"faq":[{"q":"ทำครบแล้วแต่ยศไม่ขึ้น?","a":"รอสัก 5–10 นาที แล้วลองออก-เข้า Discord ใหม่\nเช็คว่าเชื่อม YouTube บัญชีเดียวกับที่สมัครเมมเบอร์\nถ้าเกิน 1 ชม. ยังไม่ขึ้น ทักทีมงานในห้อง #ตรวจสมาชิก"},{"q":"เปลี่ยนระดับเมมเบอร์แล้วยศจะเปลี่ยนไหม?","a":"เปลี่ยนเองอัตโนมัติตามระดับปัจจุบัน"},{"q":"ถ้ายกเลิกเมมเบอร์จะเป็นยังไง?","a":"ยศและห้องพิเศษจะถูกถอดออกเองเมื่อหมดรอบที่จ่ายไว้"}]},"profile":{"name":"KimiMC","avatar":"../assets/mxk8h3p2325557.gif"}};</script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const STATIC = window.KD_STATIC || null;
+let M = null, P = null, tab = /iPhone|Android|Mobile/i.test(navigator.userAgent) ? 'm' : 'p';
+function render() {
+  if (!M) return;
+  const r = document.documentElement.style; r.setProperty('--a', M.accent || '#ff4d6d');
+  if (M.font) { r.setProperty('--font', `'${M.font}'`); window.kdLoadFonts?.([M.font]); }
+  if (!STATIC) $('back').href = '/links';
+  const img = u => u || '';
+  const guide = tab === 'm' ? (M.guideM || (STATIC ? '../assets/member-guide-m.jpg' : '/assets/member-guide-m.jpg')) : (M.guideP || (STATIC ? '../assets/member-guide-p.jpg' : '/assets/member-guide-p.jpg'));
+  const tiers = (M.tiers || []).filter(t => t.on !== false);
+  $('app').innerHTML = `
+  <div class="hero">
+    ${P?.avatar ? `<img class="av" src="${esc(img(P.avatar))}" alt="">` : ''}
+    <h1>${esc(M.title || 'รับยศสมาชิก').replace(/สมาชิก/, '<span>สมาชิก</span>')} 💖</h1>
+    <p class="sub">${esc(M.sub || '')}</p>
+    <div class="badge">⚡ ระบบอัตโนมัติ · <b>ไม่ต้องรอทีมงานตรวจ</b></div>
+    ${M.soon ? `<div class="soon" style="display:block">⏳ ${esc(M.soonText || 'ระบบรับยศอัตโนมัติกำลังจะเปิดเร็ว ๆ นี้')}</div>` : ''}
+  </div>
+  <h2>🪜 ทำ 3 ขั้นตอน</h2>
+  <div class="step"><div class="n">1</div><div class="st"><b>สมัครเมมเบอร์ YouTube</b><p>เลือกระดับที่ชอบด้านล่าง แล้วกดสมัครที่ช่อง YouTube</p>${M.joinUrl ? `<a class="btn yt" href="${esc(M.joinUrl)}" target="_blank" rel="noopener">▶ สมัครเมมเบอร์</a>` : ''}</div></div>
+  <div class="step"><div class="n">2</div><div class="st"><b>เข้าเซิร์ฟ Discord</b><p>ถ้ายังไม่ได้อยู่ในเซิร์ฟ กดเข้าก่อนเลย</p>${M.discordUrl ? `<a class="btn dc" href="${esc(M.discordUrl)}" target="_blank" rel="noopener">💬 เข้าเซิร์ฟ Discord</a>` : ''}</div></div>
+  <div class="step"><div class="n">3</div><div class="st"><b>เชื่อม YouTube กับ Discord</b><p>ทำครั้งเดียว แล้วยศจะขึ้นเองภายในไม่กี่นาที ตามระดับที่สมัคร</p>
+    <div class="tabs"><button data-tab="m" class="${tab === 'm' ? 'on' : ''}">📱 มือถือ</button><button data-tab="p" class="${tab === 'p' ? 'on' : ''}">💻 คอม</button></div>
+    <div class="guide"><img src="${esc(guide)}" alt="วิธีเชื่อม YouTube กับ Discord" loading="lazy"></div>
+    <div class="warn">⚠️ ต้องล็อกอิน <b>บัญชี YouTube เดียวกับที่ใช้สมัครเมมเบอร์</b><br>เลิกสมัครเมื่อไร ยศจะถูกถอดออกเองอัตโนมัติ</div>
+  </div></div>
+  ${tiers.length ? `<h2>👑 ระดับสมาชิก</h2><div class="tiers">${tiers.map(t => `<div class="tier" style="--c:${esc(t.color || 'var(--a)')}"><div class="em">${esc(t.emoji || '⭐')}</div><div class="nm">${esc(t.name)}</div><div class="pr">${esc(t.price)}฿ <small>/ เดือน</small></div><ul>${String(t.perks || '').split('\n').map(x => x.trim()).filter(Boolean).map(x => `<li>${esc(x)}</li>`).join('')}</ul><span class="role">ได้ยศ: ${esc(t.role || t.name)}</span></div>`).join('')}</div>` : ''}
+  <h2>❓ คำถามที่พบบ่อย</h2>
+  <div class="faq">${(M.faq || []).filter(f => f.q).map(f => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('')}</div>
+  <div class="foot">${esc(P?.name || '')} · <a href="${STATIC ? '../' : '/links'}">กลับหน้ารวมลิงก์</a></div>`;
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) { tab = b.dataset.tab; render(); } });
+addEventListener('message', e => { const m = e.data; if (!m || !m.kd || m.type !== 'member-preview') return; M = m.data.member; P = m.data.profile || P; render(); });
+if (STATIC) { M = STATIC.member; P = STATIC.profile; render(); }
+else fetch('/api/member').then(r => r.json()).then(j => { M = j.member; P = j.profile; render(); if (parent !== window) parent.postMessage({ kd:true, type:'member-ready' }, '*'); });
+</script>
+</body>
+</html>
